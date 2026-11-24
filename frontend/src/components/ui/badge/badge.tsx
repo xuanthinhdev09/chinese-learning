@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type BadgeVariant = 'primary' | 'accent' | 'warning' | 'destructive' | 'muted';
+export type BadgeVariant = 'primary' | 'energy' | 'accent' | 'warning' | 'destructive' | 'muted';
 
 export interface BadgeProps {
   variant?: BadgeVariant;
@@ -10,10 +10,11 @@ export interface BadgeProps {
 
 const variantClasses: Record<BadgeVariant, string> = {
   primary: 'badge-primary',
+  energy: 'badge-energy',
   accent: 'badge-accent',
   warning: 'badge-warning',
-  destructive: 'bg-red-100 text-red-800',
-  muted: 'bg-gray-100 text-gray-800',
+  destructive: 'bg-destructive-light text-red-800',
+  muted: 'bg-background-alt text-muted',
 };
 
 export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(

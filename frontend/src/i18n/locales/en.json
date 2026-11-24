@@ -45,7 +45,8 @@
     "toggleMenu": "Toggle menu",
     "welcomeBack": "Welcome back",
     "viewProfile": "View your profile",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "mainNav": "Main navigation"
   },
   "auth": {
     "email": "Email",
@@ -92,10 +93,41 @@
   "dashboard": {
     "loading": "Loading dashboard...",
     "greeting": "Hello, {{name}}! 👋",
-    "subtitle": "Continue your Chinese learning journey",
-    "doneToday": "✓ Done for today — keep the streak going!",
-    "quickStart": "10-15 minutes, one tap",
-    "heroTitle": "🎯 Start learning",
+    "subtitle": "Study a little each day to remember Chinese effortlessly",
+    "subtitleDone": "Great job! You kept your daily study habit going",
+    "exploreRoadmap": "View HSK roadmap",
+    "doneToday": "Done for today — keep the streak going!",
+    "quickStart": "Today's mission · 10–15 min",
+    "heroTitle": "Today's Session",
+    "heroDoneTitle": "Keep the momentum going!",
+    "heroDesc": "Review due dialogues, learn your next lesson, and reinforce due vocabulary in one focused session.",
+    "heroDoneDesc": "You finished today's goal. Feel free to practice extra words or jump to the next lesson anytime.",
+    "missionDialogues_one": "Review {{count}} dialogue",
+    "missionDialogues_other": "Review {{count}} dialogues",
+    "missionVocab_one": "Review {{count}} word",
+    "missionVocab_other": "Review {{count}} words",
+    "startToday": "Start today's session",
+    "practiceMore": "Practice more",
+    "openLessonWizard": "Open lesson wizard",
+    "currentLessonBadge": "In progress",
+    "stageHintStart": "Complete all 3 steps to unlock the next lesson",
+    "stageHintRemain_one": "Just {{count}} step left to finish this lesson!",
+    "stageHintRemain_other": "Only {{count}} steps left to finish this lesson!",
+    "stageHintDone": "You completed this lesson!",
+    "habitTitle": "Daily habit",
+    "weekdays": {
+      "mon": "M",
+      "tue": "T",
+      "wed": "W",
+      "thu": "T",
+      "fri": "F",
+      "sat": "S",
+      "sun": "S"
+    },
+    "streakKeepItUp": "Today's flame is lit! Come back tomorrow to grow your streak.",
+    "streakNudge": "Study a few minutes today to light your flame and keep your streak!",
+    "allReviewedToday": "Awesome! No words or dialogues are due for review right now.",
+    "reviewStatsLink": "Progress details",
     "streakDays_one": "🔥 {{count}} day",
     "streakDays_other": "🔥 {{count}} days",
     "start": "Start →",
@@ -118,7 +150,15 @@
     "continue": "Continue learning →",
     "start": "Start learning →",
     "lessons": "Lessons ({{count}})",
-    "noLessons": "No lessons for this level yet"
+    "noLessons": "No lessons for this level yet",
+    "studyingBadge": "Studying",
+    "availableSection": "Available courses",
+    "comingSoonSection": "Coming soon",
+    "lessonCurrent": "Up next",
+    "lessonCompleted": "Done",
+    "continueLesson": "Continue Lesson {{order}}",
+    "startLesson": "Start Lesson {{order}}",
+    "courseProgress": "Course progress"
   },
   "lesson": {
     "loadError": "Unable to load lesson info",
@@ -279,11 +319,11 @@
       "loading": "Loading vocabulary..."
     },
     "modes": {
-      "flashcard": "Flashcards",
+      "matching": "Match cards",
       "quiz": "Character quiz"
     },
     "modeDesc": {
-      "flashcard": "Review with flashcards",
+      "matching": "Match meaning to hanzi",
       "quiz": "Pick the right character"
     },
     "stats": {
@@ -345,6 +385,18 @@
       "question": "Which character means this?",
       "correct": "✓ Correct! \"{{meaning}}\" is {{hanzi}}",
       "wrong": "✗ The answer is {{hanzi}}"
+    },
+    "matching": {
+      "studyHint": "Look over the cards below, then start",
+      "start": "Start",
+      "continue": "Continue",
+      "promptLabel": "Pick the card with this meaning",
+      "remaining_one": "{{count}} word left",
+      "remaining_other": "{{count}} words left",
+      "doneTitle": "Complete!",
+      "doneSubtitle_one": "You matched all {{count}} word",
+      "doneSubtitle_other": "You matched all {{count}} words",
+      "playAgain": "Play again"
     },
     "common": {
       "submit": "Submit answer"
@@ -509,6 +561,8 @@
     "pasteBanner": "Click an empty image slot, then Ctrl+V (or drag & drop) to attach an image quickly.",
     "imageAlt": "Exercise image {{ref}}",
     "audioMissing": "Audio file {{file}} not available",
-    "noAnswer": "oral practice, not graded"
+    "noAnswer": "oral practice, not graded",
+    "checkedProgress": "Checked {{done}}/{{total}} exercise sets",
+    "allSections": "All"
   }
 }

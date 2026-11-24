@@ -103,21 +103,21 @@ export function ExerciseCard({
     <article
       className={
         nested
-          ? 'rounded-xl border border-gray-100 bg-white p-3'
-          : 'rounded-2xl border border-gray-200 bg-white p-4 shadow-sm'
+          ? 'rounded-xl border border-border/70 bg-surface p-3.5'
+          : 'card p-4 sm:p-5'
       }
     >
       <header className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+        <span className="badge-primary">
           {sectionLabel} · {exercise.order}
         </span>
         {exercise.instructionHanzi && (
-          <span className="chinese-text text-sm font-medium text-gray-800">
+          <span className="chinese-text text-sm font-semibold text-foreground">
             {exercise.instructionHanzi}
           </span>
         )}
         {instructionLine && (
-          <span className="w-full text-xs text-gray-500">{instructionLine}</span>
+          <span className="w-full text-xs text-muted">{instructionLine}</span>
         )}
       </header>
       {exercise.payload.audioFile && !hideAudio && (
@@ -133,24 +133,24 @@ export function ExerciseCard({
         checked={checked}
       />
       {gradable && (
-        <footer className="mt-4 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-3">
+        <footer className="mt-4 flex flex-wrap items-center gap-3 border-t border-border/70 pt-3">
           {!checked ? (
             <button
               type="button"
               onClick={() => onCheck(exercise.id)}
-              className="rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+              className="btn-primary btn-sm"
             >
               {t('exercises.check')}
             </button>
           ) : (
             <>
-              <span className="text-sm font-semibold text-gray-700">
+              <span className="badge-accent text-xs font-bold">
                 {t('exercises.score', { correct: score, total: gradableItems.length })}
               </span>
               <button
                 type="button"
                 onClick={() => onReset(exercise.id)}
-                className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+                className="btn-ghost btn-sm border border-border"
               >
                 {t('exercises.redo')}
               </button>

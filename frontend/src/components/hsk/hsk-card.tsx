@@ -7,25 +7,33 @@ import { Progress, Badge } from '../ui';
 export interface HskCardProps {
   hsk: HskLevel;
   progress?: number; // 0-100
+  doneLessons?: number;
+  isCurrent?: boolean;
   locked?: boolean;
   className?: string;
 }
 
 const hskColors = {
-  1: { bg: 'bg-emerald-500', hover: 'hover:bg-emerald-600', light: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-200' },
-  2: { bg: 'bg-blue-500', hover: 'hover:bg-blue-600', light: 'bg-blue-100', text: 'text-blue-800', border: 'border-blue-200' },
-  3: { bg: 'bg-violet-500', hover: 'hover:bg-violet-600', light: 'bg-violet-100', text: 'text-violet-800', border: 'border-violet-200' },
-  4: { bg: 'bg-amber-500', hover: 'hover:bg-amber-600', light: 'bg-amber-100', text: 'text-amber-800', border: 'border-amber-200' },
-  5: { bg: 'bg-red-500', hover: 'hover:bg-red-600', light: 'bg-red-100', text: 'text-red-800', border: 'border-red-200' },
-  6: { bg: 'bg-gray-700', hover: 'hover:bg-gray-800', light: 'bg-gray-100', text: 'text-gray-800', border: 'border-gray-200' },
+  1: { bg: 'bg-hsk-1', light: 'bg-teal-50', text: 'text-teal-700', ring: 'ring-teal-500/30' },
+  2: { bg: 'bg-hsk-2', light: 'bg-sky-50', text: 'text-sky-700', ring: 'ring-sky-500/30' },
+  3: { bg: 'bg-hsk-3', light: 'bg-violet-50', text: 'text-violet-700', ring: 'ring-violet-500/30' },
+  4: { bg: 'bg-hsk-4', light: 'bg-amber-50', text: 'text-amber-700', ring: 'ring-amber-500/30' },
+  5: { bg: 'bg-hsk-5', light: 'bg-rose-50', text: 'text-rose-700', ring: 'ring-rose-500/30' },
+  6: { bg: 'bg-hsk-6', light: 'bg-slate-100', text: 'text-slate-700', ring: 'ring-slate-500/30' },
 };
 
-export default function HskCard({ hsk, progress = 0, locked = false, className = '' }: HskCardProps) {
+export default function HskCard({
+  hsk,
+  progress = 0,
+  doneLessons,
+  isCurrent = false,
+  locked = false,
+  className = '',
+}: HskCardProps) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const colors = hskColors[hsk.level as keyof typeof hskColors] || hskColors[1];
 
-  // Level chưa import nội dung (0 bài học) — hiển thị mờ, không vào được
   const isEmpty = hsk.lessonCount === 0;
   const isInactive = locked || isEmpty;
 
@@ -38,15 +46,26 @@ export default function HskCard({ hsk, progress = 0, locked = false, className =
   return (
     <div
       onClick={handleClick}
+      role={isInactive ? undefined : 'button'}
+      tabIndex={isInactive ? -1 : 0}
+      onKeyDown={(e) => {
+        if (!isInactive && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
       className={cn(
-        'card-interactive relative overflow-hidden group',
-        isInactive && 'opacity-60 cursor-not-allowed hover:shadow-sm hover:translate-y-0',
+        'relative overflow-hidden group rounded-2xl border bg-surface transition-all duration-200',
+        isInactive
+          ? 'border-border/70 opacity-65 cursor-not-allowed'
+          : 'card-interactive',
+        isCurrent && !isInactive && 'border-primary/50 ring-2 ring-primary/15',
         className
       )}
     >
-      {/* Progress indicator at top */}
-      {progress > 0 && (
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gray-100">
+      {/* Top progress strip */}
+      {progress > 0 && !isInactive && (
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-background-alt">
           <div
             className={cn('h-full transition-all duration-600', colors.bg)}
             style={{ width: `${progress}%` }}
@@ -56,52 +75,74 @@ export default function HskCard({ hsk, progress = 0, locked = false, className =
 
       {/* Lock overlay */}
       {locked && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/50 z-10">
-          <span className="text-4xl" aria-hidden="true">🔒</span>
+        <div className="absolute inset-0 flex items-center justify-center bg-surface/60 z-10">
+          <span className="text-3xl" aria-hidden="true">🔒</span>
         </div>
       )}
 
       <div className="p-6">
-        {/* Header with level badge */}
-        <div className="flex items-start justify-between mb-4">
-          <div className={cn('w-14 h-14 rounded-lg flex items-center justify-center transition-colors', colors.bg, colors.hover)}>
-            <span className="text-white text-2xl font-bold font-display">{hsk.level}</span>
-          </div>
-          <Badge
-            variant={isInactive ? 'muted' : 'accent'}
-            className="text-xs"
+        {/* Header with level emblem & badges */}
+        <div className="flex items-start justify-between gap-2 mb-4">
+          <div
+            className={cn(
+              'w-13 h-13 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105',
+              colors.bg
+            )}
           >
-            {isEmpty ? t('hsk.noContent') : t('hsk.lessonCount', { count: hsk.lessonCount })}
-          </Badge>
+            <span className="text-[10px] font-bold uppercase tracking-wider opacity-85 leading-none">
+              HSK
+            </span>
+            <span className="text-2xl font-extrabold font-display leading-none mt-0.5">
+              {hsk.level}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap justify-end gap-1.5">
+            {isCurrent && !isInactive && (
+              <Badge variant="energy">{t('hsk.studyingBadge')}</Badge>
+            )}
+            <Badge variant={isInactive ? 'muted' : 'primary'}>
+              {isEmpty ? t('hsk.noContent') : t('hsk.lessonCount', { count: hsk.lessonCount })}
+            </Badge>
+          </div>
         </div>
 
-        {/* Title and description */}
-        <h3 className="text-xl font-semibold text-foreground mb-2 chinese-text group-hover:text-primary transition-colors">
+        {/* Title & description */}
+        <h3 className="text-xl font-bold text-foreground mb-1.5 chinese-text group-hover:text-primary-dark transition-colors">
           {hsk.name}
         </h3>
         {hsk.description && (
           <p className="text-muted text-sm line-clamp-2">{hsk.description}</p>
         )}
 
-        {/* Progress info */}
-        {progress > 0 && (
-          <div className="mt-4 pt-4 border-t border-border">
-            <div className="flex items-center justify-between text-sm mb-2">
-              <span className={cn('font-medium', colors.text)}>{t('hsk.percentComplete', { percent: progress })}</span>
-              <span className="text-muted">{t('hsk.lessonsDone', { done: Math.round((hsk.lessonCount * progress) / 100), total: hsk.lessonCount })}</span>
+        {/* Progress block */}
+        {!isInactive && (progress > 0 || doneLessons !== undefined) && (
+          <div className="mt-4 pt-4 border-t border-border/70">
+            <div className="flex items-center justify-between text-xs sm:text-sm mb-2">
+              <span className={cn('font-semibold', colors.text)}>
+                {t('hsk.percentComplete', { percent: Math.round(progress) })}
+              </span>
+              <span className="text-muted">
+                {t('hsk.lessonsDone', {
+                  done: doneLessons ?? Math.round((hsk.lessonCount * progress) / 100),
+                  total: hsk.lessonCount,
+                })}
+              </span>
             </div>
-            <Progress value={progress} color={hsk.level <= 2 ? 'primary' : 'warning'} size="sm" />
+            <Progress value={progress} color="primary" size="md" />
           </div>
         )}
 
-        {/* Start/Continue button */}
+        {/* Action prompt */}
         {!isInactive && (
-          <div className="mt-4 pt-4">
-            <span className={cn(
-              'inline-flex items-center text-sm font-medium group-hover:translate-x-1 transition-transform',
-              colors.text
-            )}>
-              {progress > 0 ? t('hsk.continue') : t('hsk.start')}
+          <div className="mt-5 flex items-center justify-between">
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 text-sm font-bold group-hover:translate-x-1 transition-transform',
+                isCurrent ? 'text-primary-dark' : colors.text
+              )}
+            >
+              {progress > 0 || isCurrent ? t('hsk.continue') : t('hsk.start')}
             </span>
           </div>
         )}

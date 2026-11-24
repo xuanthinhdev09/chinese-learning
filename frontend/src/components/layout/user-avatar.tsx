@@ -1,8 +1,7 @@
 import { cn } from '../../utils/cn';
 
 /**
- * Avatar tròn: emoji đã chọn trong hồ sơ, hoặc chữ cái đầu của username khi
- * chưa chọn avatar. Dùng chung cho header dropdown + mobile menu.
+ * Circular learner avatar: chosen emoji from profile, or username initial.
  */
 export function UserAvatar({
   user,
@@ -12,15 +11,14 @@ export function UserAvatar({
   size?: 'md' | 'lg';
 }) {
   const ring =
-    'transition-shadow hover:ring-2 hover:ring-primary/30 rounded-full';
-  const box = size === 'lg' ? 'h-12 w-12' : 'h-9 w-9';
+    'transition-all hover:ring-2 hover:ring-primary/35 rounded-full border border-border/80';
+  const box = size === 'lg' ? 'h-12 w-12 text-xl' : 'h-9 w-9 text-base';
   if (user?.avatar) {
     return (
       <span
         className={cn(
-          'flex items-center justify-center',
+          'flex items-center justify-center bg-primary-light select-none',
           box,
-          'bg-gray-100 text-lg select-none',
           ring
         )}
         aria-hidden="true"
@@ -33,9 +31,8 @@ export function UserAvatar({
   return (
     <span
       className={cn(
-        'flex items-center justify-center',
+        'flex items-center justify-center bg-gradient-to-br from-primary to-primary-dark text-white text-sm font-bold select-none',
         box,
-        'bg-primary text-white text-sm font-semibold select-none',
         ring
       )}
       aria-hidden="true"

@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { vocabularyApi } from '../../api/vocabulary-api';
 import { PracticeItem, PracticeRunner } from '../../components/today/practice-runner';
+import { MatchingGame } from '../../components/vocabulary/matching-game';
 
 /**
- * Stage 1 của wizard: từ vựng. Ép tuần tự flashcard → quiz (quiz chỉ mở sau
- * khi hết flashcard). Mỗi lượt đều ghi SM-2 quality vào vocabularyApi.
+ * Stage 1 của wizard: từ vựng. Ép tuần tự game ghép nghĩa → quiz (quiz chỉ mở
+ * sau khi ghép xong toàn bộ từ). Ghép không ghi SM-2; quiz ghi quality qua
+ * vocabularyApi (đúng = Good, sai = Again).
  */
 export function VocabStage({
   items,
@@ -18,23 +20,14 @@ export function VocabStage({
   onComplete: () => void;
 }) {
   const { t } = useTranslation();
-  const [step, setStep] = useState<'flashcard' | 'quiz'>('flashcard');
+  const [step, setStep] = useState<'matching' | 'quiz'>('matching');
 
   const record = async (item: PracticeItem, quality: number) => {
     await vocabularyApi.recordProgress({ vocabularyId: item.id, quality });
   };
 
-  if (step === 'flashcard') {
-    return (
-      <PracticeRunner
-        key="flashcard"
-        title={t('learn.vocabFlashcardTitle')}
-        items={items}
-        mode="flashcard"
-        onRate={record}
-        onDone={() => setStep('quiz')}
-      />
-    );
+  if (step === 'matching' && items.length > 0) {
+    return <MatchingGame key="matching" items={items} onDone={() => setStep('quiz')} />;
   }
 
   return (

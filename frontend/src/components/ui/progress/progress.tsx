@@ -57,7 +57,7 @@ export interface CircularProgressProps {
 }
 
 const circleColorClasses = {
-  primary: '#4F46E5',
+  primary: '#0D9488',
   accent: '#16A34A',
   warning: '#F59E0B',
 };

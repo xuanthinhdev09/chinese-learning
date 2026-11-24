@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTtsAudio } from '../../hooks/use-tts-audio';
 import { cn } from '../../utils/cn';
@@ -16,11 +16,9 @@ export interface PracticeItem {
   hanzi: string;
   pinyin: string;
   meaning: string;
-  /** English gloss (added 29/09); display falls back to `meaning` when empty */
   english?: string;
 }
 
-/** Display meaning for a practice item in the active content language. */
 function displayMeaning(item: PracticeItem, preference: LanguagePreference): string {
   return getDisplayMeaning(item.meaning, item.english || '', preference);
 }
@@ -29,24 +27,43 @@ interface PracticeRunnerProps {
   title: string;
   items: PracticeItem[];
   mode: 'flashcard' | 'quiz';
-  /** Record the SM-2 quality for one item, then advance */
   onRate: (item: PracticeItem, quality: number) => Promise<void>;
   onDone: () => void;
-  /** Quiz: nguồn đáp án nhiễu thêm ngoài `items` (vd toàn bộ từ của bài) */
   distractorPool?: PracticeItem[];
-  /** Quiz: bài đang học — thiếu đáp án nhiễu thì lấy thêm từ level của bài */
   lessonId?: string;
 }
 
 const RATING_OPTIONS = [
-  { value: 0, labelKey: 'today.practice.again', emoji: '⏰', color: 'bg-destructive hover:bg-red-700' },
-  { value: 3, labelKey: 'today.practice.hard', emoji: '💪', color: 'bg-warning hover:bg-amber-600' },
-  { value: 4, labelKey: 'today.practice.good', emoji: '👍', color: 'bg-accent hover:bg-green-600' },
-  { value: 5, labelKey: 'today.practice.easy', emoji: '⭐', color: 'bg-primary hover:bg-primary-dark' },
+  {
+    keyNum: '1',
+    value: 0,
+    labelKey: 'today.practice.again',
+    emoji: '↺',
+    style: 'border-destructive/25 bg-destructive-light/70 text-red-800 hover:bg-destructive hover:text-white',
+  },
+  {
+    keyNum: '2',
+    value: 3,
+    labelKey: 'today.practice.hard',
+    emoji: '💪',
+    style: 'border-warning/30 bg-warning-light/80 text-amber-900 hover:bg-warning hover:text-white',
+  },
+  {
+    keyNum: '3',
+    value: 4,
+    labelKey: 'today.practice.good',
+    emoji: '👍',
+    style: 'border-accent/30 bg-accent-light/80 text-emerald-900 hover:bg-accent hover:text-white',
+  },
+  {
+    keyNum: '4',
+    value: 5,
+    labelKey: 'today.practice.easy',
+    emoji: '⚡',
+    style: 'border-primary/30 bg-primary-light text-primary-dark hover:bg-primary hover:text-white',
+  },
 ];
 
-// Chuỗi đúng liên tiếp trong quiz → mốc khen ngắn (variable reward nhẹ, không
-// cần hệ điểm). Key trỏ tới today.practice.praise*.
 const PRAISE_MILESTONES: Record<number, string> = {
   3: 'today.practice.praise3',
   5: 'today.practice.praise5',
@@ -55,15 +72,13 @@ const PRAISE_MILESTONES: Record<number, string> = {
 };
 
 /**
- * Sequential practice over a vocab list. Flashcard mode: reveal + SM-2 rate.
- * Quiz mode: show the meaning, pick the hanzi out of 4 options (correct = Good,
- * wrong = Again). Hanzi/pinyin/audio stay hidden until an option is picked.
+ * Sequential practice over a vocab list (Flashcard SM-2 or 4-choice Hanzi Quiz).
+ * Supports keyboard shortcuts (Space to reveal, 1-4 to rate or pick option).
  */
 export function PracticeRunner({ title, items, mode, onRate, onDone, distractorPool, lessonId }: PracticeRunnerProps) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  /** id của đáp án đã chọn (quiz) */
   const [picked, setPicked] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,26 +99,13 @@ export function PracticeRunner({ title, items, mode, onRate, onDone, distractorP
     getMeaning,
   });
 
-  // Quiz options are stable per item while the card is visible; pool.length (not
-  // identity) so parent re-renders don't reshuffle — it only grows when the level pool arrives
   const options = useMemo(() => {
     if (mode !== 'quiz' || !current) return [];
     return buildHanziChoiceOptions(current, pool, getMeaning);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.id, mode, getMeaning, pool.length]);
 
-  if (!current) {
-    return (
-      <div className="card p-8 text-center max-w-lg mx-auto">
-        <p className="text-muted mb-4">{t('today.practice.empty')}</p>
-        <button onClick={onDone} className="px-6 py-2 rounded-lg bg-primary text-white">
-          {t('today.practice.continue')}
-        </button>
-      </div>
-    );
-  }
-
-  const advance = () => {
+  const advance = useCallback(() => {
     setRevealed(false);
     setPicked(null);
     setError(null);
@@ -112,9 +114,10 @@ export function PracticeRunner({ title, items, mode, onRate, onDone, distractorP
     } else {
       setIndex((current2) => current2 + 1);
     }
-  };
+  }, [index, items.length, onDone]);
 
-  const handleRate = async (quality: number) => {
+  const handleRate = useCallback(async (quality: number) => {
+    if (!current || saving) return;
     setSaving(true);
     setError(null);
     try {
@@ -125,87 +128,150 @@ export function PracticeRunner({ title, items, mode, onRate, onDone, distractorP
     } finally {
       setSaving(false);
     }
-  };
+  }, [current, saving, onRate, advance, t]);
 
-  const handlePick = async (optionId: string) => {
-    if (picked || saving) return;
+  const handlePick = useCallback(async (optionId: string) => {
+    if (!current || picked || saving) return;
     setPicked(optionId);
     const correct = optionId === current.id;
     const newStreak = correct ? correctStreak + 1 : 0;
     setCorrectStreak(newStreak);
-    // Mốc chuỗi đúng → khen ngắn; trả lời sai reset chuỗi (xóa khen).
     setPraiseKey(correct ? PRAISE_MILESTONES[newStreak] ?? null : null);
     setSaving(true);
     try {
       await onRate(current, correct ? 4 : 0);
-      // brief feedback pause so the user sees correct/wrong coloring
-      // (buttons stay disabled via `picked` until advance() clears it)
-      setTimeout(advance, 700);
+      setTimeout(advance, 750);
     } catch {
       setError(t('today.practice.saveFailed'));
     } finally {
       setSaving(false);
     }
-  };
+  }, [current, picked, saving, correctStreak, onRate, advance, t]);
+
+  // Keyboard shortcuts: Space to reveal flashcard, 1-4 to rate or pick option
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+
+      if (mode === 'flashcard') {
+        if (e.code === 'Space' && !revealed) {
+          e.preventDefault();
+          setRevealed(true);
+          return;
+        }
+        if (revealed && !saving) {
+          const match = RATING_OPTIONS.find((opt) => opt.keyNum === e.key);
+          if (match) {
+            e.preventDefault();
+            void handleRate(match.value);
+          }
+        }
+      } else if (mode === 'quiz' && !picked && !saving) {
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && idx < options.length) {
+          e.preventDefault();
+          void handlePick(options[idx].id);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mode, revealed, saving, picked, options, handleRate, handlePick]);
+
+  if (!current) {
+    return (
+      <div className="card p-8 text-center max-w-lg mx-auto">
+        <p className="text-muted mb-4">{t('today.practice.empty')}</p>
+        <button type="button" onClick={onDone} className="btn-primary btn-md">
+          {t('today.practice.continue')}
+        </button>
+      </div>
+    );
+  }
+
+  const progressPct = Math.round(((index + 1) / items.length) * 100);
 
   return (
-    // pb-24 trên mobile: chừa chỗ để các nút cuối trang cuộn được lên trên thanh công cụ Safari
-    <div className="max-w-lg mx-auto p-4 pb-24 sm:p-6">
-      <p className="text-sm text-muted mb-2">
-        {title} • {index + 1}/{items.length}
-      </p>
-      <div className="h-1.5 bg-background-alt rounded-full overflow-hidden mb-6">
+    <div className="max-w-lg mx-auto pb-16 sm:pb-6">
+      {/* Top progress header */}
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <p className="text-xs sm:text-sm font-semibold text-muted">
+          {title}
+        </p>
+        <div className="flex items-center gap-2">
+          {mode === 'quiz' && correctStreak >= 2 && (
+            <span className="badge-energy animate-bounce-in">
+              🔥 {correctStreak}
+            </span>
+          )}
+          <span className="text-xs sm:text-sm font-bold text-foreground">
+            {index + 1}/{items.length}
+          </span>
+        </div>
+      </div>
+
+      <div className="progress-bar mb-5">
         <div
-          className="h-full bg-primary transition-all duration-300"
-          style={{ width: `${((index + 1) / items.length) * 100}%` }}
+          className="progress-value bg-primary"
+          style={{ width: `${progressPct}%` }}
         />
       </div>
 
-      <div className="card p-6 sm:p-8 text-center" style={{ minHeight: '280px' }}>
-        {/* Quiz: nút loa ẩn tới khi đã chọn — nghe âm là lộ đáp án */}
+      {/* Main study card */}
+      <div className="card-elevated relative p-6 sm:p-8 text-center flex flex-col justify-center min-h-[300px]">
         {(mode === 'flashcard' || picked) && (
           <button
+            type="button"
             onClick={() => play(current.hanzi)}
             disabled={isSpeaking}
             className={cn(
-              'float-right p-2 rounded-lg transition-all',
-              isSpeaking ? 'bg-gray-100 cursor-not-allowed' : 'bg-gray-100 hover:bg-gray-200 active:scale-95'
+              'absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border',
+              isSpeaking
+                ? 'bg-primary-light border-primary/30 text-primary-dark cursor-not-allowed'
+                : 'bg-background-alt border-border text-foreground hover:bg-primary-light hover:text-primary-dark hover:border-primary/30 active:scale-95'
             )}
             title={t('today.practice.speak')}
           >
             <span className={cn(isSpeaking && 'animate-pulse')}>{isSpeaking ? '🔊' : '🔈'}</span>
+            <span className="hidden sm:inline">{t('today.practice.speak')}</span>
           </button>
         )}
 
         {mode === 'flashcard' ? (
-          <>
-            {/* Mặt trước chỉ chữ Hán; pinyin + nghĩa hiện sau khi lật */}
-            <p className="text-4xl sm:text-5xl font-bold text-foreground chinese-text mb-6 break-words">
+          <div className="pt-4">
+            <p className="text-5xl sm:text-6xl font-bold text-foreground chinese-text mb-6 break-words tracking-wide">
               {current.hanzi}
             </p>
             {revealed ? (
               <div className="animate-fade-in">
-                <p className="text-xl text-primary font-light mb-4">{current.pinyin}</p>
-                <div className="w-16 h-0.5 bg-border rounded mx-auto mb-4" />
-                <p className="text-xl font-semibold text-foreground">{displayMeaning(current, preference)}</p>
+                <p className="text-xl sm:text-2xl text-primary-dark font-semibold mb-4">
+                  {current.pinyin}
+                </p>
+                <div className="w-16 h-0.5 bg-border rounded-full mx-auto mb-4" />
+                <p className="text-xl font-bold text-foreground">
+                  {displayMeaning(current, preference)}
+                </p>
               </div>
             ) : (
               <button
+                type="button"
                 onClick={() => setRevealed(true)}
-                className="px-8 py-3 rounded-lg bg-primary-light text-primary-dark hover:bg-primary hover:text-white transition-colors"
+                className="btn-secondary btn-lg mt-2"
               >
                 {t('today.practice.reveal')}
               </button>
             )}
-          </>
+          </div>
         ) : (
-          <>
-            <p className="text-sm text-muted mb-2">{t('today.practice.pickHanzi')}</p>
-            <p className="text-2xl sm:text-3xl font-bold text-foreground mb-2 break-words">
+          <div className="pt-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+              {t('today.practice.pickHanzi')}
+            </p>
+            <p className="text-2xl sm:text-3xl font-extrabold text-foreground mb-2 break-words">
               {displayMeaning(current, preference)}
             </p>
-            {/* Đáp án đúng chỉ hiện sau khi chọn */}
-            <p className={cn('text-lg text-primary mb-6 min-h-[1.75rem]', !picked && 'invisible')}>
+            <p className={cn('text-lg font-semibold text-primary-dark mb-6 min-h-[1.75rem]', !picked && 'invisible')}>
               <span className="chinese-text">{current.hanzi}</span> · {current.pinyin}
             </p>
 
@@ -213,31 +279,35 @@ export function PracticeRunner({ title, items, mode, onRate, onDone, distractorP
               <p className="text-muted py-8">{t('common.loading')}</p>
             ) : (
               <div className="grid grid-cols-2 gap-3">
-                {options.map((option) => (
+                {options.map((option, idx) => (
                   <button
                     key={option.id}
+                    type="button"
                     onClick={() => handlePick(option.id)}
                     disabled={Boolean(picked) || saving}
                     className={cn(
-                      'px-4 py-4 rounded-lg border text-3xl chinese-text transition-colors break-words',
+                      'relative px-4 py-5 rounded-2xl border-2 text-3xl chinese-text font-semibold transition-all break-words active:scale-[0.98]',
                       picked && option.isCorrect
-                        ? 'border-accent bg-accent/10 text-accent font-semibold'
+                        ? 'border-accent bg-accent-light/70 text-emerald-900 shadow-sm'
                         : picked === option.id
-                          ? 'border-destructive bg-destructive/10 text-destructive'
-                          : 'border-border hover:bg-background-alt disabled:opacity-60'
+                          ? 'border-destructive bg-destructive-light/70 text-red-900 animate-shake'
+                          : 'border-border bg-surface text-foreground hover:border-primary/50 hover:bg-primary-subtle disabled:opacity-60'
                     )}
                   >
+                    <span className="absolute top-2 left-2.5 text-[11px] font-sans font-bold text-muted/60">
+                      {idx + 1}
+                    </span>
                     {option.hanzi}
                   </button>
                 ))}
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
 
       {praiseKey && (
-        <p className="text-center mt-4 text-lg font-bold text-accent animate-fade-in" role="status">
+        <p className="text-center mt-4 text-base font-extrabold text-energy-dark animate-bounce-in" role="status">
           {t(praiseKey)}
         </p>
       )}
@@ -245,29 +315,40 @@ export function PracticeRunner({ title, items, mode, onRate, onDone, distractorP
       {error && (
         <p className="text-sm text-destructive text-center mt-4 animate-shake">
           {error}{' '}
-          <button onClick={() => handleRate(mode === 'quiz' ? (picked === current.id ? 4 : 0) : 4)} className="underline">
+          <button
+            type="button"
+            onClick={() => handleRate(mode === 'quiz' ? (picked === current.id ? 4 : 0) : 4)}
+            className="underline font-semibold"
+          >
             {t('common.retry')}
           </button>
         </p>
       )}
 
+      {/* Soft-tinted SM-2 rating grid */}
       {mode === 'flashcard' && revealed && (
-        <div ref={ratingRef} className="grid grid-cols-4 gap-2 mt-6 scroll-mb-24 animate-fade-in sm:scroll-mb-6">
-          {RATING_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              onClick={() => handleRate(option.value)}
-              disabled={saving}
-              className={cn(
-                'px-2 py-3 rounded-lg text-white transition-all active:scale-95',
-                'disabled:opacity-50 disabled:cursor-not-allowed',
-                option.color
-              )}
-            >
-              <span className="block text-xl mb-1">{option.emoji}</span>
-              <span className="text-xs font-semibold">{t(option.labelKey)}</span>
-            </button>
-          ))}
+        <div ref={ratingRef} className="mt-5 scroll-mb-24 animate-slide-up sm:scroll-mb-6">
+          <div className="grid grid-cols-4 gap-2">
+            {RATING_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => handleRate(option.value)}
+                disabled={saving}
+                className={cn(
+                  'relative flex flex-col items-center justify-center gap-1 px-2 py-3 rounded-xl border transition-all active:scale-95',
+                  'disabled:opacity-50 disabled:cursor-not-allowed',
+                  option.style
+                )}
+              >
+                <span className="hidden sm:block absolute top-1.5 right-2 text-[10px] font-bold opacity-55">
+                  {option.keyNum}
+                </span>
+                <span className="text-lg leading-none">{option.emoji}</span>
+                <span className="text-xs font-bold">{t(option.labelKey)}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

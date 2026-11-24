@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   DailySessionPlan,
@@ -9,10 +10,12 @@ import {
   reviewDialogue,
 } from '../../api/daily-session';
 import { vocabularyApi } from '../../api/vocabulary-api';
+import { CURRENT_LESSON_QUERY_KEY, DAILY_SESSION_QUERY_KEY } from '../../hooks/use-daily-session';
 import { DialogueReader } from '../../components/today/dialogue-reader';
 import { PracticeItem, PracticeRunner } from '../../components/today/practice-runner';
 import { SessionSummary } from '../../components/today/session-summary';
 import { translateApiError } from '../../utils/translate-api-error';
+import { cn } from '../../utils/cn';
 
 type Step =
   | { kind: 'due-dialogue'; data: DueDialogue }
@@ -21,7 +24,6 @@ type Step =
   | { kind: 'keyword-quiz' }
   | { kind: 'vocab-cards' };
 
-// Giá trị là key i18n — dịch lúc render (t()) để đổi ngôn ngữ giữa chừng vẫn đúng
 const STEP_LABEL_KEYS: Record<Step['kind'], string> = {
   'due-dialogue': 'today.segment.dueDialogue',
   'new-dialogue': 'today.segment.newDialogue',
@@ -37,12 +39,12 @@ function toPracticeItems(items: Array<{ id: string; hanzi: string; pinyin: strin
 }
 
 /**
- * "Học hôm nay" — one-button daily session. The server plan decides the steps;
- * empty sections are skipped automatically; refresh restarts the plan (no
- * server-side session state by design).
+ * "Học hôm nay" — one-tap daily learning session.
+ * Server plan decides the steps; empty sections are skipped automatically.
  */
 export function TodaySessionPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const [phase, setPhase] = useState<'loading' | 'empty' | 'active' | 'summary' | 'error'>('loading');
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +70,6 @@ export function TodaySessionPage() {
           ...(toPracticeItems(freshPlan.dueVocabulary).length > 0 ? [{ kind: 'vocab-cards' as const }] : []),
         ];
         setPlan(freshPlan);
-        // Nothing due and nothing new (or course finished) → friendly done state
         if (built.length === 0) {
           setPhase('empty');
         } else {
@@ -85,7 +86,7 @@ export function TodaySessionPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t]);
 
   const recordVocabQuality = async (item: PracticeItem, quality: number) => {
     await vocabularyApi.recordProgress({ vocabularyId: item.id, quality });
@@ -97,13 +98,22 @@ export function TodaySessionPage() {
         const result = await completeSession(plan.nextLesson.lessonId);
         setFinalStreak(result.streak);
       } catch {
-        // completion is best-effort; the summary still shows
         setFinalStreak(plan.streak);
       }
     } else {
       setFinalStreak(plan?.streak ?? 0);
     }
+    void queryClient.invalidateQueries({ queryKey: DAILY_SESSION_QUERY_KEY });
+    void queryClient.invalidateQueries({ queryKey: CURRENT_LESSON_QUERY_KEY });
     setPhase('summary');
+  };
+
+  const advanceOrFinish = () => {
+    if (stepIndex >= steps.length - 1) {
+      void finish();
+    } else {
+      setStepIndex((i) => i + 1);
+    }
   };
 
   const handleStepDone = async (step: Step, passed?: boolean) => {
@@ -120,15 +130,17 @@ export function TodaySessionPage() {
     } catch {
       // review persistence failures should not trap the user mid-session
     }
-    setStepIndex((i) => i + 1);
+    advanceOrFinish();
   };
 
   if (phase === 'loading') {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="min-h-[55vh] flex items-center justify-center">
         <div className="text-center">
-          <div className="text-4xl mb-3 animate-pulse">🎯</div>
-          <p className="text-muted">{t('today.loading')}</p>
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-light text-3xl animate-pulse-soft">
+            🎯
+          </div>
+          <p className="text-muted font-medium">{t('today.loading')}</p>
         </div>
       </div>
     );
@@ -136,13 +148,14 @@ export function TodaySessionPage() {
 
   if (phase === 'error') {
     return (
-      <div className="max-w-md mx-auto p-6">
+      <div className="max-w-md mx-auto">
         <div className="card p-8 text-center">
           <div className="text-4xl mb-3">😕</div>
-          <p className="text-destructive mb-6">{error}</p>
+          <p className="text-destructive font-medium mb-6">{error}</p>
           <button
+            type="button"
             onClick={() => window.location.reload()}
-            className="px-6 py-3 rounded-lg bg-primary text-white hover:bg-primary-dark transition-colors"
+            className="btn-primary btn-md"
           >
             {t('common.retry')}
           </button>
@@ -153,23 +166,35 @@ export function TodaySessionPage() {
 
   if (phase === 'empty') {
     return (
-      <div className="max-w-md mx-auto p-6">
+      <div className="max-w-md mx-auto animate-bounce-in">
         <div className="card p-8 text-center">
-          <div className="text-6xl mb-4">🌿</div>
-          <h2 className="text-xl font-bold text-foreground mb-2">
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-accent-light text-4xl">
+            🌿
+          </div>
+          <h2 className="text-xl font-extrabold text-foreground mb-2">
             {plan?.completedToday ? t('today.emptyDone') : t('today.emptyNothing')}
           </h2>
-          <p className="text-muted mb-6">
+          <p className="text-muted mb-6 text-sm sm:text-base">
             {plan?.completedToday
               ? t('today.emptyDoneDesc')
               : t('today.emptyNothingDesc')}
           </p>
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="px-6 py-3 rounded-lg bg-primary text-white hover:bg-primary-dark transition-colors"
-          >
-            {t('today.backHome')}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
+            <button
+              type="button"
+              onClick={() => navigate('/dashboard')}
+              className="btn-primary btn-md"
+            >
+              {t('today.backHome')}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/hsk')}
+              className="btn-secondary btn-md"
+            >
+              {t('nav.hskLevels')}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -185,26 +210,46 @@ export function TodaySessionPage() {
     );
   }
 
-  // Active session
   const step = steps[stepIndex];
+  if (!step) return null;
   const nextLesson = plan?.nextLesson ?? null;
 
-  // Session header (Bước + streak): với bước hội thoại, header được nhúng
-  // vào cột trái của DialogueReader trên desktop thay vì nằm trên cùng.
   const sessionHeader = (
-    <div className="flex items-center justify-between gap-3 px-1">
-      <p className="text-sm font-medium text-muted">
-        {t('today.stepHeader', { current: stepIndex + 1, total: steps.length, label: t(STEP_LABEL_KEYS[step.kind]) })}
-      </p>
-      <span className="text-sm font-semibold text-foreground">🔥 {plan?.streak ?? 0}</span>
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs sm:text-sm font-bold text-primary-dark">
+          {t('today.stepHeader', {
+            current: stepIndex + 1,
+            total: steps.length,
+            label: t(STEP_LABEL_KEYS[step.kind]),
+          })}
+        </p>
+        <span className="badge-energy">🔥 {plan?.streak ?? 0}</span>
+      </div>
+      {/* Segmented daily step bar */}
+      <div className="flex items-center gap-1.5" aria-hidden="true">
+        {steps.map((_, idx) => (
+          <div
+            key={idx}
+            className={cn(
+              'h-1.5 flex-1 rounded-full transition-all duration-300',
+              idx < stepIndex
+                ? 'bg-accent'
+                : idx === stepIndex
+                  ? 'bg-primary'
+                  : 'bg-border'
+            )}
+          />
+        ))}
+      </div>
     </div>
   );
   const isDialogueStep = step.kind === 'due-dialogue' || step.kind === 'new-dialogue';
 
   return (
-    <div className="mx-auto">
+    <div className="mx-auto animate-fade-in">
       {!isDialogueStep && (
-        <div className="mb-6 px-1">{sessionHeader}</div>
+        <div className="max-w-lg mx-auto mb-4 px-1">{sessionHeader}</div>
       )}
 
       {step.kind === 'due-dialogue' && (
@@ -236,7 +281,7 @@ export function TodaySessionPage() {
             await recordVocabQuality(item, quality);
             setCounts((c) => ({ ...c, keywordsPracticed: c.keywordsPracticed + 1 }));
           }}
-          onDone={() => setStepIndex((i) => i + 1)}
+          onDone={advanceOrFinish}
         />
       )}
 
@@ -248,7 +293,7 @@ export function TodaySessionPage() {
           distractorPool={toPracticeItems(nextLesson.vocabulary)}
           lessonId={nextLesson.lessonId}
           onRate={recordVocabQuality}
-          onDone={() => setStepIndex((i) => i + 1)}
+          onDone={advanceOrFinish}
         />
       )}
 
@@ -265,9 +310,7 @@ export function TodaySessionPage() {
             await recordVocabQuality(item, quality);
             setCounts((c) => ({ ...c, vocabReviewed: c.vocabReviewed + 1 }));
           }}
-          onDone={() => {
-            void finish();
-          }}
+          onDone={advanceOrFinish}
         />
       )}
     </div>

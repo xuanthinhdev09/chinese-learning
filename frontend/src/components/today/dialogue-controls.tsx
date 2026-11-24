@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { SpeedControl } from './speed-control';
 import { LyricsLayerToggles } from './lyrics-layer-toggles';
+import { cn } from '../../utils/cn';
 
 interface PlaybackControlsProps {
   isBusy: boolean;
@@ -15,9 +16,7 @@ interface PlaybackControlsProps {
 }
 
 /**
- * Hàng nút điều khiển phát: Phát/Tạm dừng/Tiếp tục + tốc độ đọc + layer chữ.
- * Dùng chung cho cột trái (desktop) và bar dưới cùng (mobile) của DialogueReader
- * — chỉ một nơi định nghĩa, hai bố cục tái sử dụng.
+ * Shared playback control bar for DialogueReader (desktop sidebar & mobile footer).
  */
 export function PlaybackControls({
   isBusy,
@@ -31,11 +30,19 @@ export function PlaybackControls({
   onToggleVietnamese,
 }: PlaybackControlsProps) {
   const { t } = useTranslation();
+  const isPlaying = isBusy && !isPaused;
+
   return (
     <>
       <button
+        type="button"
         onClick={onPlayPause}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-foreground hover:bg-background-alt active:scale-95 transition-all"
+        className={cn(
+          'inline-flex items-center gap-2 px-4 py-2 rounded-full font-semibold text-sm transition-all active:scale-95 shadow-sm',
+          isPlaying
+            ? 'bg-energy text-white hover:bg-energy-dark shadow-energy'
+            : 'bg-primary text-white hover:bg-primary-dark shadow-primary'
+        )}
         title={
           isBusy
             ? isPaused
@@ -44,8 +51,8 @@ export function PlaybackControls({
             : t('today.dialogue.playTitle')
         }
       >
-        <span>{isBusy && !isPaused ? '⏸' : '▶'}</span>
-        <span className="text-sm font-medium">
+        <span aria-hidden="true">{isPlaying ? '⏸' : '▶'}</span>
+        <span>
           {isBusy ? (isPaused ? t('today.dialogue.resume') : t('today.dialogue.pause')) : t('today.dialogue.play')}
         </span>
       </button>
@@ -63,26 +70,21 @@ export function PlaybackControls({
 }
 
 interface DialogueActionsProps {
-  /** Hết dòng của đoạn hiện tại mà còn đoạn kế → nút "Đoạn tiếp" */
   showNextGroup: boolean;
   mode: 'new' | 'review';
   onNextGroup: () => void;
   onDone: (passed: boolean) => void;
 }
 
-/**
- * Hành động cuối lượt: chuyển đoạn kế (khi hết đoạn) hoặc chấm điểm (khi hết
- * bài). Ẩn khi đang giữa đoạn — việc nhảy dòng/chọn đoạn đã có tap trên panel
- * lyrics và danh sách phát thay thế (bỏ nút Trước/Tếp theo yêu cầu).
- */
 export function DialogueActions({ showNextGroup, mode, onNextGroup, onDone }: DialogueActionsProps) {
   const { t } = useTranslation();
   if (showNextGroup) {
     return (
       <div className="flex gap-3">
         <button
+          type="button"
           onClick={onNextGroup}
-          className="flex-1 px-4 py-3 rounded-lg bg-primary text-white hover:bg-primary-dark active:scale-95 transition-all"
+          className="btn-primary btn-lg flex-1"
           title={t('today.dialogue.nextGroupTitle')}
         >
           {t('today.dialogue.nextGroup')}
@@ -96,15 +98,17 @@ export function DialogueActions({ showNextGroup, mode, onNextGroup, onDone }: Di
       {mode === 'new' ? (
         <>
           <button
+            type="button"
             onClick={() => onDone(true)}
-            className="flex-1 px-3 py-3 rounded-lg bg-accent text-white hover:bg-green-600 active:scale-95 transition-all font-semibold"
+            className="btn btn-lg flex-1 bg-accent text-white hover:bg-accent-hover shadow-sm"
             title={t('today.dialogue.passedTitle')}
           >
             {t('today.dialogue.passed')}
           </button>
           <button
+            type="button"
             onClick={() => onDone(false)}
-            className="flex-1 px-3 py-3 rounded-lg bg-warning text-white hover:bg-amber-600 active:scale-95 transition-all font-semibold"
+            className="btn btn-lg flex-1 bg-warning-light text-amber-900 border border-warning/30 hover:bg-warning/20"
             title={t('today.dialogue.failedTitle')}
           >
             {t('today.dialogue.failed')}
@@ -112,8 +116,9 @@ export function DialogueActions({ showNextGroup, mode, onNextGroup, onDone }: Di
         </>
       ) : (
         <button
+          type="button"
           onClick={() => onDone(true)}
-          className="flex-1 px-3 py-3 rounded-lg bg-accent text-white hover:bg-green-600 active:scale-95 transition-all font-semibold"
+          className="btn btn-lg flex-1 bg-accent text-white hover:bg-accent-hover shadow-sm"
         >
           {t('today.dialogue.reviewed')}
         </button>

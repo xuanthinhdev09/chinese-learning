@@ -2,6 +2,20 @@
 
 Ghi nhận các thay đổi đáng kể của dự án. Mục mới nhất ở trên cùng.
 
+## 2026-10-29 — Flashcard → game ghép nghĩa trong flow "Bắt đầu học"
+
+Bỏ flashcard lật thẻ (lật + chấm Again/Hard/Good/Easy), thay bằng game ghép nghĩa ↔ chữ Hán trong wizard bài học (stage từ vựng):
+
+- **Game mới** `components/vocabulary/matching-game.tsx` 3 phase: `study` (lưới thẻ chữ Hán + pinyin + nghĩa theo ngôn ngữ nội dung, xếp ngẫu nhiên để xem qua; nghĩa ẩn khi sang `playing` để không lộ đáp án) → `playing` (mọi thẻ lật thành `?`, hiện `nghĩa (pinyin)` để chọn thẻ khớp) → `done`.
+- **Nằm trong flow học**: `vocab-stage.tsx` chạy ghép → quiz. Ghép không ghi SM-2; quiz ghi SM-2 như cũ.
+- **Luật chơi**: chọn đúng → xoá thẻ; chọn sai → không lộ đáp án, thẻ giữ `?` + nháy đỏ, từ đó đẩy xuống cuối hàng đợi hỏi lại cho tới khi hết từ.
+- **Trang Học từ vựng** (`/vocabulary/study`) giờ chỉ còn mode quiz. **Ôn từ đến hạn** chạy quiz trên từ due (quiz ghi SM-2 → từ due được cập nhật lịch ôn thật, thay cho flashcard cũ).
+- `utils/shuffle.ts` (Fisher–Yates) — xáo vị trí thẻ + thứ tự hỏi ngẫu nhiên.
+- Xoá `flashcard-card.tsx` + dọn action chết trong `vocabulary-store.ts` (`flipCard`, `rateCard`, `nextCard`, `previousCard`, `loadByHSKLevel`, `loadDueVocabularies`, `isFlipped`, `isSavingProgress`, `clearProgressError`).
+- i18n vi/en: nhóm `vocabulary.matching.*` (+ `continue`).
+
+**Verify:** `tsc --noEmit` + `npm run build` sạch; i18n JSON valid. Chưa test tay trên UI.
+
 ## 2026-10-10 — Sửa giọng TTS hội thoại khớp giới tính nhân vật
 
 Giọng nam/nữ đang bị gán **cơ học xen kẽ A/B theo vị trí dòng**, không theo giới tính thật → dòng người vợ/mẹ đọc bằng giọng nam (vd bài 3 "这是我和我丈夫的…").

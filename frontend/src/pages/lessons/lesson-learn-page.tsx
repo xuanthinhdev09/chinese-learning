@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { lessonsApi } from '../../api/lessons-api';
 import { vocabularyApi } from '../../api/vocabulary-api';
@@ -14,6 +14,7 @@ import {
   reviewDialogue,
 } from '../../api/daily-session';
 import { useResolveLessonId } from '../../hooks/use-resolve-lesson-id';
+import { CURRENT_LESSON_QUERY_KEY, DAILY_SESSION_QUERY_KEY } from '../../hooks/use-daily-session';
 import { StageDefinition, StageStepper } from '../../components/lessons/stage-stepper';
 import { DialogueReader } from '../../components/today/dialogue-reader';
 import { PracticeItem } from '../../components/today/practice-runner';
@@ -27,20 +28,19 @@ const STAGES: StageDefinition[] = [
 ];
 
 /**
- * Trang học lesson thống nhất: wizard 3 giai đoạn (từ vựng → luyện nghe →
- * exercises). Mỗi giai đoạn tự nhận biết hoàn thành, gọi activity-complete 1
- * lần (sticky server-side). Đủ 3 → banner hoàn thành + dẫn bài kế tiếp.
+ * Unified 3-stage lesson wizard: Vocabulary -> Listening Shadowing -> Exercises.
+ * Each stage detects completion and persists via activity-complete.
  */
 export default function LessonLearnPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { lessonId: lessonIdParam } = useParams<{ lessonId: string }>();
   const { lessonId, isResolving } = useResolveLessonId(lessonIdParam);
 
   const [done, setDone] = useState({ vocab: false, dialogue: false, exercises: false });
   const [stage, setStage] = useState(0);
   const [nextLesson, setNextLesson] = useState<CurrentLesson | null>(null);
-  // Bài đã hoàn thành vẫn cho học lại: tắt banner để vào lại các stage (thực hành).
   const [reStudying, setReStudying] = useState(false);
 
   const lessonQuery = useQuery({
@@ -59,7 +59,6 @@ export default function LessonLearnPage() {
     enabled: !!lessonId,
   });
 
-  // Seed checkmark từ GET lesson-status khi reload; nhảy tới stage chưa xong đầu tiên.
   useEffect(() => {
     if (!statusQuery.data) return;
     const s = statusQuery.data;
@@ -68,8 +67,6 @@ export default function LessonLearnPage() {
       !!s.dialogueCompletedAt,
       !!s.exercisesCompletedAt,
     ];
-    // Bài hoàn thành theo luồng cũ (/today) có isCompleted=true nhưng 3 flag rỗng
-    // → xem như đã xong để hiện banner hoàn thành thay vì mở lại từ stage đầu.
     const legacyComplete = s.isCompleted && flags.every((f) => !f);
     const doneFlags = legacyComplete ? [true, true, true] : flags;
     setDone({ vocab: doneFlags[0], dialogue: doneFlags[1], exercises: doneFlags[2] });
@@ -86,7 +83,6 @@ export default function LessonLearnPage() {
       !!progress.exercisesCompletedAt,
     ];
     setDone({ vocab: flags[0], dialogue: flags[1], exercises: flags[2] });
-    // Tự chuyển sang giai đoạn chưa xong kế tiếp; đủ 3 thì đứng ở exercises.
     const nextIdx = flags.findIndex((f) => !f);
     setStage(nextIdx === -1 ? 2 : nextIdx);
   }, []);
@@ -96,11 +92,14 @@ export default function LessonLearnPage() {
       if (!lessonId) return;
       try {
         applyProgress(await completeActivity(lessonId, activity));
+        void queryClient.invalidateQueries({ queryKey: DAILY_SESSION_QUERY_KEY });
+        void queryClient.invalidateQueries({ queryKey: CURRENT_LESSON_QUERY_KEY });
+        void queryClient.invalidateQueries({ queryKey: ['lesson-status', lessonId] });
       } catch {
-        // best-effort — stepper giữ nguyên trạng thái cũ
+        // best-effort — keep current stepper state
       }
     },
-    [lessonId, applyProgress],
+    [lessonId, applyProgress, queryClient],
   );
 
   const handleDialogueDone = useCallback(
@@ -111,8 +110,6 @@ export default function LessonLearnPage() {
       } catch {
         // SRS best-effort
       }
-      // "Xong luyện nghe = pass 1 lượt shadowing" — chỉ hoàn thành khi pass.
-      // Chưa trôi (fail) vẫn ghi SRS để lên lịch ôn lại, nhưng không mở khóa.
       if (passed) {
         await markDone('dialogue');
       }
@@ -120,7 +117,6 @@ export default function LessonLearnPage() {
     [lessonId, markDone],
   );
 
-  // Đủ 3 → resolve bài kế tiếp (recommended) cho nút chuyển bài.
   useEffect(() => {
     if (!allDone) return;
     let cancelled = false;
@@ -146,7 +142,7 @@ export default function LessonLearnPage() {
     return (
       <div className="mx-auto max-w-3xl space-y-4">
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-24 animate-pulse rounded-2xl bg-gray-100" />
+          <div key={i} className="h-24 animate-pulse rounded-2xl bg-surface border border-border" />
         ))}
       </div>
     );
@@ -156,10 +152,11 @@ export default function LessonLearnPage() {
     return (
       <div className="mx-auto max-w-md">
         <div className="card p-8 text-center">
-          <p className="text-destructive mb-6">{t('lesson.loadError')}</p>
+          <p className="text-destructive font-medium mb-6">{t('lesson.loadError')}</p>
           <button
+            type="button"
             onClick={() => navigate('/dashboard')}
-            className="px-6 py-3 rounded-lg bg-primary text-white hover:bg-primary-dark transition-colors"
+            className="btn-primary btn-md"
           >
             {t('today.backHome')}
           </button>
@@ -170,8 +167,6 @@ export default function LessonLearnPage() {
 
   const lesson = lessonQuery.data;
   const completed = [done.vocab, done.dialogue, done.exercises];
-  // Bước nên làm kế tiếp (theo thứ tự từ vựng → luyện nghe → bài tập): gợi ý mờ
-  // mà không khóa — giữ scaffolding trong khi vẫn cho chọn tự do.
   const recommendedIndex = completed.findIndex((c) => !c);
   const lessonTitle = `${t('learn.lessonLabel', { order: lesson.order })} · ${lesson.title}`;
 
@@ -193,8 +188,16 @@ export default function LessonLearnPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="mx-auto max-w-3xl space-y-3">
+    <div className="space-y-6 animate-fade-in">
+      <header className="mx-auto max-w-3xl space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="chinese-text text-xl sm:text-2xl font-extrabold text-foreground">
+            {lessonTitle}
+          </h1>
+          <span className="badge-primary">
+            {completed.filter(Boolean).length}/3
+          </span>
+        </div>
         <StageStepper
           stages={STAGES}
           currentIndex={stage}
@@ -202,35 +205,39 @@ export default function LessonLearnPage() {
           recommendedIndex={recommendedIndex}
           onSelect={setStage}
         />
-        <h1 className="chinese-text text-2xl font-bold text-gray-900">{lessonTitle}</h1>
       </header>
 
       {allDone && !reStudying ? (
-        <div className="card mx-auto max-w-3xl p-8 text-center">
-          <div className="text-5xl mb-3">🎉</div>
-          <h2 className="text-xl font-bold text-foreground mb-2">{t('learn.completeTitle')}</h2>
-          <p className="text-muted mb-6">{t('learn.completeDesc')}</p>
+        <div className="card mx-auto max-w-xl p-8 text-center animate-bounce-in">
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-accent-light text-4xl">
+            🎉
+          </div>
+          <h2 className="text-2xl font-extrabold text-foreground mb-2">{t('learn.completeTitle')}</h2>
+          <p className="text-muted mb-7">{t('learn.completeDesc')}</p>
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <button
-              onClick={() => {
-                setReStudying(true);
-                setStage(0);
-              }}
-              className="px-6 py-3 rounded-lg border border-primary text-primary hover:bg-primary-light transition-colors"
-            >
-              {t('learn.reStudy')}
-            </button>
             {nextLesson?.lessonId && (
               <button
+                type="button"
                 onClick={() => navigate(`/learn/${nextLesson.lessonId}`)}
-                className="px-6 py-3 rounded-lg bg-primary text-white hover:bg-primary-dark transition-colors"
+                className="btn-energy btn-lg"
               >
                 {t('learn.nextLesson')}
               </button>
             )}
             <button
+              type="button"
+              onClick={() => {
+                setReStudying(true);
+                setStage(0);
+              }}
+              className="btn-secondary btn-lg"
+            >
+              {t('learn.reStudy')}
+            </button>
+            <button
+              type="button"
               onClick={() => navigate('/dashboard')}
-              className="px-6 py-3 rounded-lg border border-border text-foreground hover:bg-background-alt transition-colors"
+              className="btn-ghost btn-lg border border-border"
             >
               {t('today.backHome')}
             </button>

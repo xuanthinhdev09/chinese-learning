@@ -9,60 +9,72 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#4F46E5',
-          dark: '#4338CA',
-          light: '#EEF2FF',
+          DEFAULT: '#0D9488',
+          dark: '#0F766E',
+          light: '#E6F7F5',
+          subtle: '#F0FDFA',
         },
         secondary: {
-          DEFAULT: '#818CF8',
+          DEFAULT: '#14B8A6',
+        },
+        energy: {
+          DEFAULT: '#F97316',
+          dark: '#EA580C',
+          light: '#FFF3E8',
         },
         accent: {
           DEFAULT: '#16A34A',
           hover: '#15803D',
+          light: '#DCFCE7',
+        },
+        surface: {
+          DEFAULT: '#FFFFFF',
         },
         background: {
-          DEFAULT: '#FFFFFF',
-          alt: '#F9FAFB',
+          DEFAULT: '#FAF8F5',
+          alt: '#F3EFE8',
         },
         foreground: {
-          DEFAULT: '#111827',
+          DEFAULT: '#1C1917',
         },
         muted: {
-          DEFAULT: '#6B7280',
+          DEFAULT: '#6B655E',
         },
         border: {
-          DEFAULT: '#E5E7EB',
+          DEFAULT: '#E7E1D7',
         },
         destructive: {
           DEFAULT: '#DC2626',
+          light: '#FEE2E2',
         },
         warning: {
-          DEFAULT: '#F59E0B',
+          DEFAULT: '#D97706',
+          light: '#FEF3C7',
         },
         // HSK Level Colors
         hsk: {
-          1: '#10B981', // Emerald - Beginner
-          2: '#3B82F6', // Blue - Elementary
-          3: '#8B5CF6', // Violet - Intermediate
-          4: '#F59E0B', // Amber - Upper Intermediate
-          5: '#EF4444', // Red - Advanced
-          6: '#1F2937', // Dark - Proficient
+          1: '#0D9488', // Jade Teal - Beginner
+          2: '#0284C7', // Sky Blue - Elementary
+          3: '#7C3AED', // Violet - Intermediate
+          4: '#D97706', // Amber - Upper Intermediate
+          5: '#E11D48', // Crimson - Advanced
+          6: '#334155', // Slate Ink - Proficient
         },
       },
       fontFamily: {
-        sans: ['Open Sans', 'sans-serif'],
-        display: ['Poppins', 'sans-serif'],
-        chinese: ['Noto Sans SC', 'sans-serif'],
+        sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+        chinese: ['"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
       },
       fontSize: {
-        xs: ['0.75rem', { lineHeight: '1rem' }],
-        sm: ['0.875rem', { lineHeight: '1.25rem' }],
-        base: ['1rem', { lineHeight: '1.5rem' }],
+        xs: ['0.75rem', { lineHeight: '1.1rem' }],
+        sm: ['0.875rem', { lineHeight: '1.35rem' }],
+        base: ['1rem', { lineHeight: '1.55rem' }],
         lg: ['1.125rem', { lineHeight: '1.75rem' }],
-        xl: ['1.25rem', { lineHeight: '1.75rem' }],
-        '2xl': ['1.5rem', { lineHeight: '2rem' }],
-        '3xl': ['1.875rem', { lineHeight: '2.25rem' }],
-        '4xl': ['2.25rem', { lineHeight: '2.5rem' }],
+        xl: ['1.25rem', { lineHeight: '1.8rem' }],
+        '2xl': ['1.5rem', { lineHeight: '2.05rem' }],
+        '3xl': ['1.875rem', { lineHeight: '2.35rem' }],
+        '4xl': ['2.25rem', { lineHeight: '2.65rem' }],
       },
       spacing: {
         '18': '4.5rem',
@@ -72,15 +84,20 @@ export default {
         '96': '24rem',
       },
       borderRadius: {
-        sm: '0.25rem',
-        md: '0.5rem',
-        lg: '0.75rem',
+        sm: '0.375rem',
+        md: '0.625rem',
+        lg: '0.875rem',
+        xl: '1rem',
+        '2xl': '1.25rem',
       },
       boxShadow: {
-        sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-        md: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-        lg: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-        xl: '0 20px 25px -5px rgb(0 0 0 / 0.1)',
+        sm: '0 1px 2px 0 rgb(28 25 23 / 0.04)',
+        card: '0 2px 8px -2px rgb(28 25 23 / 0.06), 0 1px 2px -1px rgb(28 25 23 / 0.04)',
+        md: '0 6px 16px -4px rgb(28 25 23 / 0.08), 0 2px 4px -2px rgb(28 25 23 / 0.04)',
+        lg: '0 12px 28px -6px rgb(28 25 23 / 0.12), 0 4px 8px -4px rgb(28 25 23 / 0.05)',
+        xl: '0 20px 36px -8px rgb(28 25 23 / 0.14)',
+        primary: '0 8px 20px -4px rgb(13 148 136 / 0.30)',
+        energy: '0 8px 20px -4px rgb(249 115 22 / 0.32)',
       },
       transitionDuration: {
         '150': '150ms',
@@ -92,10 +109,11 @@ export default {
         'ease-out': 'cubic-bezier(0, 0, 0.2, 1)',
       },
       animation: {
-        'fade-in': 'fadeIn 0.3s ease-out',
-        'slide-up': 'slideUp 0.3s ease-out',
-        'bounce-in': 'bounceIn 0.4s ease-out',
+        'fade-in': 'fadeIn 0.28s ease-out',
+        'slide-up': 'slideUp 0.32s ease-out',
+        'bounce-in': 'bounceIn 0.35s ease-out',
         'shake': 'shake 0.3s ease-in-out',
+        'pulse-soft': 'pulseSoft 2.4s ease-in-out infinite',
       },
       keyframes: {
         fadeIn: {
@@ -107,14 +125,18 @@ export default {
           '100%': { transform: 'translateY(0)', opacity: '1' },
         },
         bounceIn: {
-          '0%': { transform: 'scale(0.9)', opacity: '0' },
-          '50%': { transform: 'scale(1.02)' },
+          '0%': { transform: 'scale(0.94)', opacity: '0' },
+          '60%': { transform: 'scale(1.015)' },
           '100%': { transform: 'scale(1)', opacity: '1' },
         },
         shake: {
           '0%, 100%': { transform: 'translateX(0)' },
           '25%': { transform: 'translateX(-5px)' },
           '75%': { transform: 'translateX(5px)' },
+        },
+        pulseSoft: {
+          '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+          '50%': { transform: 'scale(1.04)', opacity: '0.88' },
         },
       },
     },

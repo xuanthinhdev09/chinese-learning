@@ -12,7 +12,7 @@ interface SessionSummaryProps {
 }
 
 /**
- * End-of-session recap: streak, per-section counts, and the way out.
+ * Celebratory end-of-session recap reinforcing daily habit reward.
  */
 export function SessionSummary({ streak, counts, onBack }: SessionSummaryProps) {
   const { t } = useTranslation();
@@ -23,51 +23,54 @@ export function SessionSummary({ streak, counts, onBack }: SessionSummaryProps) 
     counts.vocabReviewed;
 
   return (
-    <div className="max-w-lg mx-auto p-4 sm:p-6">
-      <div className="card p-8 text-center">
-        <div className="text-6xl mb-4">🎉</div>
-        <h2 className="text-2xl font-bold text-foreground mb-2">
+    <div className="max-w-lg mx-auto animate-bounce-in">
+      <div className="card-elevated p-7 sm:p-8 text-center">
+        <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-energy-light text-4xl shadow-sm">
+          🎉
+        </div>
+        <h2 className="text-2xl font-extrabold text-foreground mb-2">
           {t('today.summary.title')}
         </h2>
-        <p className="text-muted mb-8">
+        <p className="text-muted mb-7 text-sm sm:text-base">
           {t('today.summary.completed', { count: totalActions })}
         </p>
 
-        <div className="grid grid-cols-2 gap-3 mb-8">
-          <div className="rounded-lg bg-background-alt px-4 py-5">
-            <p className="text-3xl mb-1">🔥</p>
-            <p className="text-2xl font-bold text-foreground">{streak}</p>
-            <p className="text-xs text-muted">{t('today.summary.streak')}</p>
+        <div className="grid grid-cols-2 gap-3 mb-7">
+          <div className="rounded-2xl bg-energy-light/70 border border-energy/20 px-4 py-4">
+            <p className="text-2xl mb-1" aria-hidden="true">🔥</p>
+            <p className="text-2xl font-extrabold text-energy-dark">{streak}</p>
+            <p className="text-xs font-medium text-muted">{t('today.summary.streak')}</p>
           </div>
-          <div className="rounded-lg bg-background-alt px-4 py-5">
-            <p className="text-3xl mb-1">🗣️</p>
-            <p className="text-2xl font-bold text-foreground">{counts.dialoguesReviewed}</p>
-            <p className="text-xs text-muted">{t('today.summary.dialoguesReviewed')}</p>
+          <div className="rounded-2xl bg-primary-subtle border border-primary/20 px-4 py-4">
+            <p className="text-2xl mb-1" aria-hidden="true">🗣️</p>
+            <p className="text-2xl font-extrabold text-primary-dark">{counts.dialoguesReviewed}</p>
+            <p className="text-xs font-medium text-muted">{t('today.summary.dialoguesReviewed')}</p>
           </div>
-          <div className="rounded-lg bg-background-alt px-4 py-5">
-            <p className="text-3xl mb-1">📖</p>
-            <p className="text-2xl font-bold text-foreground">
+          <div className="rounded-2xl bg-accent-light/60 border border-accent/20 px-4 py-4">
+            <p className="text-2xl mb-1" aria-hidden="true">📖</p>
+            <p className="text-2xl font-extrabold text-emerald-800">
               {counts.newDialogueDone ? '✓' : '—'}
             </p>
-            <p className="text-xs text-muted">{t('today.summary.newLesson')}</p>
+            <p className="text-xs font-medium text-muted">{t('today.summary.newLesson')}</p>
           </div>
-          <div className="rounded-lg bg-background-alt px-4 py-5">
-            <p className="text-3xl mb-1">🃏</p>
-            <p className="text-2xl font-bold text-foreground">
+          <div className="rounded-2xl bg-background-alt border border-border px-4 py-4">
+            <p className="text-2xl mb-1" aria-hidden="true">🃏</p>
+            <p className="text-2xl font-extrabold text-foreground">
               {counts.keywordsPracticed + counts.vocabReviewed}
             </p>
-            <p className="text-xs text-muted">{t('today.summary.wordsPracticed')}</p>
+            <p className="text-xs font-medium text-muted">{t('today.summary.wordsPracticed')}</p>
           </div>
         </div>
 
         <button
+          type="button"
           onClick={onBack}
-          className="w-full px-6 py-4 rounded-lg bg-primary text-white hover:bg-primary-dark active:scale-95 transition-all font-semibold text-lg"
+          className="btn-primary btn-lg w-full"
         >
           {t('today.backHome')}
         </button>
 
-        <p className="text-sm text-muted mt-6">
+        <p className="text-xs sm:text-sm text-muted mt-5">
           {t('today.summary.seeYouTomorrow')}
         </p>
       </div>

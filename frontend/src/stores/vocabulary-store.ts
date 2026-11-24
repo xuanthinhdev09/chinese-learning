@@ -28,7 +28,6 @@ interface VocabularyState {
 
   // UI State
   studyMode: StudyMode;
-  isFlipped: boolean;
   isLoading: boolean;
   error: string | null;
 
@@ -43,14 +42,9 @@ interface VocabularyState {
   quizCompleted: boolean;
 
   // Progress State
-  isSavingProgress: boolean;
   progressError: string | null;
 
   // Actions
-  loadByHSKLevel: (level: number, lessonId?: string | null) => Promise<void>;
-  nextCard: () => void;
-  previousCard: () => void;
-  flipCard: () => void;
   setStudyMode: (mode: StudyMode) => void;
   startQuiz: (
     level: number,
@@ -65,10 +59,8 @@ interface VocabularyState {
   clearError: () => void;
 
   // Progress actions
-  rateCard: (vocabularyId: string, quality: number) => Promise<void>;
-  loadDueVocabularies: (limit?: number) => Promise<void>;
+  startDueQuiz: (preference?: LanguagePreference) => Promise<void>;
   getProgressStats: () => Promise<ProgressStatsResponse | null>;
-  clearProgressError: () => void;
 }
 
 export interface ProgressStatsResponse {
@@ -113,7 +105,6 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
   currentLessonId: null,
   currentIndex: 0,
   studyMode: 'flashcard',
-  isFlipped: false,
   isLoading: false,
   error: null,
   languagePreference: 'vietnamese',
@@ -126,62 +117,47 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
   quizDistractorPool: [],
   correctCount: 0,
   quizCompleted: false,
-  isSavingProgress: false,
   progressError: null,
 
-  // Load vocabulary by HSK level (server caps at unlocked lessons), optionally one lesson
-  loadByHSKLevel: async (level: number, lessonId?: string | null) => {
-    set({ isLoading: true, error: null, progressError: null });
+  // Quiz ôn từ đến hạn (thay flashcard cũ): nạp từ due rồi chạy quiz — quiz ghi
+  // SM-2 (đúng = Good, sai = Again) nên từ due được cập nhật lịch ôn thật.
+  startDueQuiz: async (preference: LanguagePreference = 'vietnamese') => {
+    set({ isLoading: true, error: null, progressError: null, languagePreference: preference });
     try {
-      const vocabularies = lessonId
-        ? await vocabularyApi.getByLesson(lessonId)
-        : await vocabularyApi.getByHSKLevel(level);
-      const restore = resolveRestore('flashcard', level, lessonId ?? null);
-      set({
-        vocabularies,
-        currentLevel: level,
-        currentLessonId: lessonId ?? null,
-        currentIndex: restore ? clampIndex(restore.index, vocabularies.length) : 0,
-        isFlipped: false,
-        isLoading: false,
-      });
-    } catch (error) {
-      set({
-        error: error instanceof Error ? error.message : 'Failed to load vocabulary',
-        isLoading: false,
-      });
-    }
-  },
-
-  // Load due vocabularies for review
-  loadDueVocabularies: async (limit: number = 20) => {
-    set({ isLoading: true, error: null, progressError: null });
-    try {
-      const result = await vocabularyApi.getDueVocabularies(limit);
-      const vocabularies = result.vocabularies.map((v) => ({
-        ...v,
-        lessonId: '',
-        audioUrl: null,
-        example: null,
-        wordType: null,
-        variants: v.progress?.easeFactor ? String(v.progress.easeFactor) : null,
-        cedict: null,
-        createdAt: '',
-        updatedAt: '',
-      }));
-
-      const restore = resolveRestore('flashcard', null, null);
+      const getMeaning = quizMeaning(preference);
+      const result = await vocabularyApi.getDueVocabularies(20);
+      // Due trả về dạng rút gọn — điền đủ field của Vocabulary trước khi vào quiz
+      const vocabularies = result.vocabularies
+        .map((v) => ({
+          ...v,
+          lessonId: '',
+          audioUrl: null,
+          example: null,
+          wordType: null,
+          variants: null,
+          cedict: null,
+          createdAt: '',
+          updatedAt: '',
+        }))
+        .filter((v) => v.hanzi && getMeaning(v).trim());
+      const options = vocabularies.length
+        ? createQuizOptions(vocabularies[0], vocabularies, preference)
+        : [];
       set({
         vocabularies,
         currentLevel: null,
         currentLessonId: null,
-        currentIndex: restore ? clampIndex(restore.index, vocabularies.length) : 0,
-        isFlipped: false,
+        currentIndex: 0,
+        studyMode: 'quiz',
+        quiz: { options, selectedOption: null, showResult: false, isCorrect: null },
+        quizDistractorPool: [],
+        correctCount: 0,
+        quizCompleted: false,
         isLoading: false,
       });
     } catch (error) {
       set({
-        error: error instanceof Error ? error.message : 'Failed to load due vocabularies',
+        error: error instanceof Error ? error.message : 'Failed to load due vocabulary',
         isLoading: false,
       });
     }
@@ -199,24 +175,6 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
       return null;
     }
   },
-
-  // Navigation
-  nextCard: () => {
-    const { vocabularies, currentIndex } = get();
-    if (currentIndex < vocabularies.length - 1) {
-      set({ currentIndex: currentIndex + 1, isFlipped: false });
-    }
-  },
-
-  previousCard: () => {
-    const { currentIndex } = get();
-    if (currentIndex > 0) {
-      set({ currentIndex: currentIndex - 1, isFlipped: false });
-    }
-  },
-
-  // Flashcard
-  flipCard: () => set((state) => ({ isFlipped: !state.isFlipped })),
 
   setStudyMode: (mode: StudyMode) => {
     set({ studyMode: mode });
@@ -366,28 +324,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     });
   },
 
-  // Rate card and save progress
-  rateCard: async (vocabularyId: string, quality: number) => {
-    set({ isSavingProgress: true, progressError: null });
-    try {
-      await vocabularyApi.recordProgress({ vocabularyId, quality });
-      set({ isSavingProgress: false });
-
-      // Auto-advance to next card
-      const { vocabularies, currentIndex } = get();
-      if (currentIndex < vocabularies.length - 1) {
-        set({ currentIndex: currentIndex + 1, isFlipped: false });
-      }
-    } catch (error) {
-      set({
-        isSavingProgress: false,
-        progressError: error instanceof Error ? error.message : 'Failed to save progress',
-      });
-    }
-  },
-
   clearError: () => set({ error: null }),
-  clearProgressError: () => set({ progressError: null }),
 }));
 
 // Giữ vị trí học hiện tại để khôi phục khi reload trang (xem vocab-study-position.ts).

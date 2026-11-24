@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useTranslation, Trans } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../stores/auth-store';
 import { translateApiError } from '../../utils/translate-api-error';
 import { Button, Input } from '../../components/ui';
+import { LanguageToggle } from '../../components/layout/language-toggle/language-toggle';
 
-/** What kind of error is currently shown — string comparison against
- * translated text would break once messages become translatable. */
 type ErrorKind = '' | 'mismatch' | 'tooShort' | 'api';
 
 export default function RegisterPage() {
@@ -56,27 +55,30 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gradient-to-br from-primary-light via-white to-background-alt">
+    <div className="relative min-h-screen flex items-center justify-center px-4 py-12 bg-gradient-to-br from-primary-light/70 via-background to-energy-light/60">
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+        <LanguageToggle />
+      </div>
+
       <div className="max-w-md w-full">
-        {/* Logo/Header */}
+        {/* Brand Header */}
         <div className="text-center mb-8 animate-fade-in">
-          <div className="w-20 h-20 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+          <div className="w-18 h-18 bg-gradient-to-br from-primary to-primary-dark rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-primary">
             <span className="text-white font-bold text-4xl chinese-text">中</span>
           </div>
-          <h1 className="text-3xl font-bold text-foreground font-display">Chinese Learning</h1>
-          <p className="mt-2 text-sm text-muted">{t('auth.register.subtitle')}</p>
+          <h1 className="text-3xl font-extrabold text-foreground font-display">HSK Learning</h1>
+          <p className="mt-1.5 text-sm text-muted">{t('auth.register.subtitle')}</p>
         </div>
 
         {/* Register Card */}
-        <div className="card-elevated p-8 animate-slide-up">
-          <h2 className="text-2xl font-semibold text-foreground mb-6">{t('auth.register.title')}</h2>
+        <div className="card-elevated p-7 sm:p-8 animate-slide-up">
+          <h2 className="text-2xl font-bold text-foreground mb-6">{t('auth.register.title')}</h2>
 
-          {/* Error message */}
           {error && (
-            <div className="mb-4 p-3 bg-destructive/10 border border-destructive/20 text-destructive rounded-lg animate-shake">
+            <div className="mb-4 p-3.5 bg-destructive-light/70 border border-destructive/20 text-destructive rounded-xl animate-shake">
               <div className="flex items-center gap-2">
-                <span className="text-lg">⚠️</span>
-                <span className="text-sm">{error}</span>
+                <span aria-hidden="true">⚠️</span>
+                <span className="text-sm font-medium">{error}</span>
               </div>
             </div>
           )}
@@ -136,31 +138,13 @@ export default function RegisterPage() {
               }
             />
 
-            {/* Terms agreement */}
-            <div className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                required
-                className="mt-1 rounded border-border text-primary focus:ring-primary"
-              />
-              <label className="text-sm text-muted">
-                <Trans
-                  i18nKey="auth.register.termsAgreement"
-                  components={[
-                    <Link to="/terms" className="text-primary hover:underline" />,
-                    <Link to="/privacy" className="text-primary hover:underline" />,
-                  ]}
-                />
-              </label>
-            </div>
-
             <Button
               type="submit"
               variant="primary"
               size="lg"
               isLoading={isLoading}
               fullWidth
-              className="mt-6"
+              className="mt-2"
             >
               {isLoading ? t('auth.register.submitting') : t('auth.register.submit')}
             </Button>
@@ -172,7 +156,7 @@ export default function RegisterPage() {
               <div className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-2 text-muted">{t('auth.or')}</span>
+              <span className="bg-surface px-2.5 text-muted">{t('auth.or')}</span>
             </div>
           </div>
 
@@ -181,7 +165,7 @@ export default function RegisterPage() {
             <span className="text-sm text-muted">{t('auth.register.hasAccount')} </span>
             <Link
               to="/login"
-              className="text-sm text-primary font-medium hover:underline ml-1"
+              className="text-sm text-primary-dark font-bold hover:underline ml-1"
             >
               {t('auth.register.loginLink')}
             </Link>
@@ -189,7 +173,7 @@ export default function RegisterPage() {
         </div>
 
         {/* Footer */}
-        <div className="mt-8 text-center">
+        <div className="mt-6 text-center">
           <p className="text-xs text-muted">
             {t('auth.register.footer')}
           </p>

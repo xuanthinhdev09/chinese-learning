@@ -45,7 +45,8 @@
     "toggleMenu": "Mở/đóng menu",
     "welcomeBack": "Chào mừng trở lại",
     "viewProfile": "Xem hồ sơ của bạn",
-    "closeMenu": "Đóng menu"
+    "closeMenu": "Đóng menu",
+    "mainNav": "Điều hướng chính"
   },
   "auth": {
     "email": "Email",
@@ -92,10 +93,38 @@
   "dashboard": {
     "loading": "Đang tải dashboard...",
     "greeting": "Xin chào, {{name}}! 👋",
-    "subtitle": "Tiếp tục hành trình học tiếng Trung của bạn",
-    "doneToday": "✓ Đã học hôm nay — giữ chuỗi ngày!",
-    "quickStart": "10-15 phút, một chạm",
-    "heroTitle": "🎯 Bắt đầu học",
+    "subtitle": "Học một chút mỗi ngày để nhớ tiếng Trung tự nhiên hơn",
+    "subtitleDone": "Tuyệt vời! Bạn đã giữ vững thói quen học hôm nay",
+    "exploreRoadmap": "Xem lộ trình HSK",
+    "doneToday": "Đã học hôm nay — giữ vững chuỗi ngày!",
+    "quickStart": "Nhiệm vụ hôm nay · 10–15 phút",
+    "heroTitle": "Học hôm nay",
+    "heroDoneTitle": "Giữ vững phong độ!",
+    "heroDesc": "Ôn hội thoại cũ, học bài mới và củng cố từ vựng đến hạn trong một phiên gọn nhẹ.",
+    "heroDoneDesc": "Bạn đã hoàn thành mục tiêu hôm nay. Có thể luyện thêm hoặc học bài kế tiếp bất cứ lúc nào.",
+    "missionDialogues": "Ôn {{count}} hội thoại",
+    "missionVocab": "Ôn {{count}} từ vựng",
+    "startToday": "Bắt đầu học hôm nay",
+    "practiceMore": "Luyện tập thêm",
+    "openLessonWizard": "Vào bài học chi tiết",
+    "currentLessonBadge": "Đang theo học",
+    "stageHintStart": "Hoàn thành 3 bước để mở khóa bài tiếp theo",
+    "stageHintRemain": "Chỉ còn {{count}} bước nữa là xong bài này!",
+    "stageHintDone": "Bạn đã hoàn thành bài học này!",
+    "habitTitle": "Thói quen hàng ngày",
+    "weekdays": {
+      "mon": "T2",
+      "tue": "T3",
+      "wed": "T4",
+      "thu": "T5",
+      "fri": "T6",
+      "sat": "T7",
+      "sun": "CN"
+    },
+    "streakKeepItUp": "Hôm nay đã thắp lửa! Hẹn gặp lại ngày mai để kéo dài chuỗi nhé.",
+    "streakNudge": "Học vài phút hôm nay để thắp lửa và giữ chuỗi ngày liên tiếp!",
+    "allReviewedToday": "Tuyệt vời! Hiện chưa có từ hay hội thoại nào đến hạn ôn.",
+    "reviewStatsLink": "Chi tiết tiến độ",
     "streakDays": "🔥 {{count}} ngày",
     "start": "Bắt đầu →",
     "streakLabel": "ngày liên tiếp",
@@ -116,7 +145,15 @@
     "continue": "Tiếp tục học →",
     "start": "Bắt đầu học →",
     "lessons": "Bài học ({{count}})",
-    "noLessons": "Chưa có bài học cho trình độ này"
+    "noLessons": "Chưa có bài học cho trình độ này",
+    "studyingBadge": "Đang học",
+    "availableSection": "Khóa học hiện có",
+    "comingSoonSection": "Sắp ra mắt",
+    "lessonCurrent": "Đang học",
+    "lessonCompleted": "Đã xong",
+    "continueLesson": "Tiếp tục Bài {{order}}",
+    "startLesson": "Bắt đầu Bài {{order}}",
+    "courseProgress": "Tiến độ khóa học"
   },
   "lesson": {
     "loadError": "Không thể tải thông tin bài học",
@@ -271,11 +308,11 @@
       "loading": "Đang tải từ vựng..."
     },
     "modes": {
-      "flashcard": "Thẻ ghi nhớ",
+      "matching": "Ghép thẻ",
       "quiz": "Trắc nghiệm chữ Hán"
     },
     "modeDesc": {
-      "flashcard": "Ôn tập với thẻ từ",
+      "matching": "Nối nghĩa với chữ Hán",
       "quiz": "Chọn chữ Hán đúng"
     },
     "stats": {
@@ -326,7 +363,7 @@
       "shortcutHint": "Phím tắt: <0>Space</0> lật thẻ • <1>1-4</1> đánh giá"
     },
     "quiz": {
-      "completed": "Quiz Completed! 🎉",
+      "completed": "Hoàn thành trắc nghiệm! 🎉",
       "scoreLine": "{{correct}} / {{total}} đúng",
       "retry": "Làm lại",
       "back": "Quay lại",
@@ -335,6 +372,16 @@
       "question": "Chữ Hán nào mang nghĩa này?",
       "correct": "✓ Chính xác! \"{{meaning}}\" là {{hanzi}}",
       "wrong": "✗ Đáp án đúng là {{hanzi}}"
+    },
+    "matching": {
+      "studyHint": "Xem qua các thẻ dưới đây rồi nhấn bắt đầu",
+      "start": "Bắt đầu",
+      "continue": "Tiếp tục",
+      "promptLabel": "Chọn thẻ có nghĩa",
+      "remaining": "Còn {{count}} từ",
+      "doneTitle": "Hoàn thành!",
+      "doneSubtitle": "Bạn đã ghép đúng toàn bộ {{count}} từ",
+      "playAgain": "Chơi lại"
     },
     "common": {
       "submit": "Gửi câu trả lời"
@@ -499,6 +546,8 @@
     "pasteBanner": "Nhấn vào một ô ảnh trống rồi Ctrl+V (hoặc kéo thả) để gắn ảnh nhanh.",
     "imageAlt": "Ảnh bài tập {{ref}}",
     "audioMissing": "Chưa có file audio {{file}}",
-    "noAnswer": "luyện tập, không chấm điểm"
+    "noAnswer": "luyện tập, không chấm điểm",
+    "checkedProgress": "Đã kiểm tra {{done}}/{{total}} phần bài tập",
+    "allSections": "Tất cả"
   }
 }

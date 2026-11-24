@@ -17,7 +17,7 @@ export function LanguageToggle({ className = '' }: LanguageToggleProps) {
   return (
     <div
       className={cn(
-        'inline-flex items-center rounded-lg border border-gray-200 bg-white p-0.5',
+        'inline-flex items-center rounded-full border border-border bg-background-alt/70 p-0.5',
         className
       )}
       role="group"
@@ -26,13 +26,14 @@ export function LanguageToggle({ className = '' }: LanguageToggleProps) {
       {UI_LANGUAGES.map(({ code, label }) => (
         <button
           key={code}
+          type="button"
           onClick={() => setLang(code)}
           aria-pressed={lang === code}
           className={cn(
-            'px-2 py-1 text-xs font-semibold rounded-md transition-colors',
+            'px-2.5 py-1 text-xs font-bold rounded-full transition-all',
             lang === code
-              ? 'bg-primary text-white'
-              : 'text-muted hover:text-foreground hover:bg-gray-100'
+              ? 'bg-primary text-white shadow-sm'
+              : 'text-muted hover:text-foreground'
           )}
         >
           {label}

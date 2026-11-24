@@ -2,11 +2,18 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVocabularyStore } from '../../stores/vocabulary-store';
 import { getDisplayMeaning, useContentPreference } from '../../stores/language-preference-store';
+import { useTtsAudio } from '../../hooks/use-tts-audio';
 import { translateApiError } from '../../utils/translate-api-error';
+import { cn } from '../../utils/cn';
 
+/**
+ * Vocabulary Quiz card — unified Jade & Sunrise design with 1-tap instant submission,
+ * TTS pronunciation on reveal, and keyboard shortcuts (1-4).
+ */
 export function QuizCard() {
   const { t } = useTranslation();
   const preference = useContentPreference();
+  const { play, isBusy: isSpeaking } = useTtsAudio();
   const {
     vocabularies,
     currentIndex,
@@ -24,47 +31,73 @@ export function QuizCard() {
   const progress = vocabularies.length > 0 ? `${currentIndex + 1}/${vocabularies.length}` : '0/0';
   const score = vocabularies.length > 0 ? Math.round((correctCount / vocabularies.length) * 100) : 0;
 
-  // Nộp bài xong tự chuyển câu tiếp sau ~1s — đủ đọc feedback, không cần click thêm.
-  // Đặt trước mọi early-return (Rules of Hooks); timer bị clear khi showResult đổi nên không advance 2 lần
+  // Auto-advance ~1s after submitting
   useEffect(() => {
     if (!quiz.showResult) return;
-    const timer = setTimeout(() => nextQuizQuestion(), 1000);
+    const timer = setTimeout(() => nextQuizQuestion(), 1050);
     return () => clearTimeout(timer);
   }, [quiz.showResult, nextQuizQuestion]);
 
-  // Nghĩa theo ngôn ngữ nội dung — là đề bài của quiz chọn chữ Hán
+  const handlePickOption = (optionId: string) => {
+    if (quiz.showResult) return;
+    selectQuizOption(optionId);
+    // Defer submit to next tick so Zustand's selectedOption is read by submitQuizAnswer
+    setTimeout(() => {
+      void submitQuizAnswer();
+    }, 0);
+  };
+
+  // Keyboard shortcuts 1-4
+  useEffect(() => {
+    if (quizCompleted || !current || quiz.showResult) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < quiz.options.length) {
+        e.preventDefault();
+        handlePickOption(quiz.options[idx].id);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quizCompleted, current?.id, quiz.showResult, quiz.options]);
+
   const meaning = current
     ? getDisplayMeaning(current.vietnamese || '', current.english || '', preference)
     : '';
 
-  // Quiz completed screen
   if (quizCompleted) {
     return (
-      <div className="max-w-md mx-auto p-6">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+      <div className="max-w-md mx-auto animate-bounce-in">
+        <div className="card-elevated p-8 text-center">
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-accent-light text-4xl">
+            🎉
+          </div>
+          <h2 className="text-2xl font-extrabold text-foreground mb-3">
             {t('vocabulary.quiz.completed')}
           </h2>
 
-          <div className="mb-6">
-            <p className="text-5xl font-bold text-blue-500 dark:text-blue-400 mb-2">
+          <div className="mb-7">
+            <p className="text-5xl font-extrabold text-primary mb-1.5">
               {score}%
             </p>
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-muted text-sm font-medium">
               {t('vocabulary.quiz.scoreLine', { correct: correctCount, total: vocabularies.length })}
             </p>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <button
+              type="button"
               onClick={resetQuiz}
-              className="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+              className="btn-primary btn-lg w-full"
             >
               {t('vocabulary.quiz.retry')}
             </button>
             <button
+              type="button"
               onClick={() => window.history.back()}
-              className="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+              className="btn-ghost btn-lg w-full border border-border"
             >
               {t('vocabulary.quiz.back')}
             </button>
@@ -76,66 +109,82 @@ export function QuizCard() {
 
   if (!current) {
     return (
-      <div className="max-w-md mx-auto p-6">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center">
-          <p className="text-gray-500 dark:text-gray-400">{t('vocabulary.quiz.notLoaded')}</p>
+      <div className="max-w-md mx-auto">
+        <div className="card p-8 text-center">
+          <p className="text-muted">{t('vocabulary.quiz.notLoaded')}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-md mx-auto p-6">
-      {/* Header */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 mb-4">
-        <div className="flex justify-between items-center">
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{t('vocabulary.flashcard.progress')}</p>
-            <p className="text-lg font-semibold text-gray-900 dark:text-white">{progress}</p>
+    <div className="max-w-lg mx-auto">
+      {/* Progress Header */}
+      <div className="card p-4 mb-5">
+        <div className="flex justify-between items-center mb-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+              {t('vocabulary.flashcard.progress')}
+            </span>
+            <span className="text-sm font-extrabold text-foreground">{progress}</span>
           </div>
-          <div className="text-right">
-            <p className="text-sm text-gray-500 dark:text-gray-400">{t('vocabulary.quiz.scoreLabel')}</p>
-            <p className="text-lg font-semibold text-blue-500">{score}%</p>
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-muted">{t('vocabulary.quiz.scoreLabel')}:</span>
+            <span className="badge-primary font-extrabold">{score}%</span>
           </div>
         </div>
-        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-2">
+        <div className="progress-bar">
           <div
-            className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+            className="progress-value bg-primary"
             style={{ width: `${((currentIndex + 1) / vocabularies.length) * 100}%` }}
           />
         </div>
       </div>
 
       {/* Quiz Card */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-        {/* Question — đề là nghĩa; chữ Hán/phồn thể/pinyin chỉ hiện sau khi chốt đáp án */}
-        <div className="text-center mb-8">
+      <div className="card-elevated relative p-6 sm:p-8">
+        {quiz.showResult && (
+          <button
+            type="button"
+            onClick={() => play(current.hanzi)}
+            disabled={isSpeaking}
+            className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-background-alt border border-border px-2.5 py-1 text-xs font-semibold text-foreground hover:bg-primary-light hover:text-primary-dark"
+            title={t('today.practice.speak')}
+          >
+            <span>{isSpeaking ? '🔊' : '🔈'}</span>
+          </button>
+        )}
+
+        {/* Question */}
+        <div className="text-center mb-7">
           {current.hskCode && (
-            <span className="text-xs text-gray-500 dark:text-gray-400 mb-2 block">{current.hskCode}</span>
+            <span className="badge-muted mb-2">{current.hskCode}</span>
           )}
 
-          <p className="text-gray-600 dark:text-gray-400 mb-3">{t('vocabulary.quiz.question')}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+            {t('vocabulary.quiz.question')}
+          </p>
 
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4 break-words">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-3 break-words">
             {meaning}
           </h2>
 
           {current.pos && (
-            <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-sm rounded">
+            <span className="badge bg-background-alt text-muted">
               {current.pos}
             </span>
           )}
 
-          <div className={`mt-4 min-h-[2rem] ${quiz.showResult ? '' : 'invisible'}`}>
-            <span className="text-2xl chinese-text text-gray-900 dark:text-white">{current.hanzi}</span>
+          <div className={cn('mt-4 min-h-[2rem]', !quiz.showResult && 'invisible')}>
+            <span className="text-2xl chinese-text font-bold text-foreground">{current.hanzi}</span>
             {current.traditional && current.traditional !== current.hanzi && (
-              <span className="ml-2 text-lg chinese-text text-gray-500 dark:text-gray-400">({current.traditional})</span>
+              <span className="ml-2 text-lg chinese-text text-muted">({current.traditional})</span>
             )}
-            <span className="ml-3 text-xl text-blue-600 dark:text-blue-400">{current.pinyin}</span>
+            <span className="ml-3 text-lg font-semibold text-primary-dark">{current.pinyin}</span>
           </div>
         </div>
 
-        {/* Options — 4 chữ Hán */}
+        {/* 4 Hanzi Options — instant 1-tap selection */}
         <div className="grid grid-cols-2 gap-3">
           {quiz.options.map((option, index) => {
             const isSelected = quiz.selectedOption === option.id;
@@ -145,66 +194,51 @@ export function QuizCard() {
             return (
               <button
                 key={option.id}
-                onClick={() => !quiz.showResult && selectQuizOption(option.id)}
+                type="button"
+                onClick={() => handlePickOption(option.id)}
                 disabled={quiz.showResult}
-                className={`relative w-full p-4 rounded-lg border-2 transition-all ${
-                  isSelected
-                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
-                } ${
+                className={cn(
+                  'relative w-full p-5 rounded-2xl border-2 transition-all active:scale-[0.98]',
                   showCorrect
-                    ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
-                    : ''
-                } ${
-                  showWrong
-                    ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                    : ''
-                } ${
+                    ? 'border-accent bg-accent-light/70 text-emerald-900 shadow-sm'
+                    : showWrong
+                      ? 'border-destructive bg-destructive-light/70 text-red-900 animate-shake'
+                      : isSelected
+                        ? 'border-primary bg-primary-subtle'
+                        : 'border-border bg-surface hover:border-primary/50 hover:bg-primary-subtle',
                   quiz.showResult ? 'cursor-not-allowed' : 'cursor-pointer'
-                }`}
+                )}
               >
-                <span className="absolute top-1 left-2 text-xs text-gray-400">
-                  {String.fromCharCode(65 + index)}
+                <span className="absolute top-2 left-2.5 text-[11px] font-bold text-muted/60">
+                  {index + 1}
                 </span>
-                <span className="block text-3xl chinese-text text-gray-900 dark:text-white break-words">
+                <span className="block text-3xl chinese-text font-semibold text-foreground break-words">
                   {option.hanzi}
                 </span>
-                {showCorrect && <span className="absolute top-1 right-2 text-green-500">✓</span>}
-                {showWrong && <span className="absolute top-1 right-2 text-red-500">✗</span>}
+                {showCorrect && <span className="absolute top-2 right-2.5 text-accent font-bold">✓</span>}
+                {showWrong && <span className="absolute top-2 right-2.5 text-destructive font-bold">✗</span>}
               </button>
             );
           })}
         </div>
 
-        {/* Submit — nộp xong tự chuyển câu tiếp sau ~1s, không cần nút Next */}
-        {!quiz.showResult && (
-          <button
-            onClick={submitQuizAnswer}
-            disabled={!quiz.selectedOption}
-            className="w-full mt-6 px-4 py-3 bg-blue-500 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-600 transition-colors"
-          >
-            {t('vocabulary.common.submit')}
-          </button>
-        )}
-
         {/* Result feedback */}
         {quiz.showResult && (
-          <div className="mt-4 text-center">
+          <div className="mt-5 text-center animate-fade-in">
             {quiz.isCorrect ? (
-              <p className="text-green-600 dark:text-green-400 font-semibold">
+              <p className="text-accent font-bold text-sm sm:text-base">
                 {t('vocabulary.quiz.correct', { hanzi: current.hanzi, meaning })}
               </p>
             ) : (
-              <p className="text-red-600 dark:text-red-400 font-semibold">
+              <p className="text-destructive font-bold text-sm sm:text-base">
                 {t('vocabulary.quiz.wrong', { hanzi: current.hanzi })}
               </p>
             )}
           </div>
         )}
 
-        {/* Progress save error (SM-2) — không chặn làm bài */}
         {progressError && (
-          <p className="mt-2 text-sm text-red-500 text-center">{translateApiError(progressError, t)}</p>
+          <p className="mt-3 text-xs text-destructive text-center">{translateApiError(progressError, t)}</p>
         )}
       </div>
     </div>

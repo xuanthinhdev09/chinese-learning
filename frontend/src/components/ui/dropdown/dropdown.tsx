@@ -56,7 +56,7 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
           <div
             ref={dropdownRef}
             className={cn(
-              'absolute z-50 mt-2 min-w-[8rem] bg-white rounded-md shadow-lg border border-border',
+              'absolute z-50 mt-2 min-w-[11rem] bg-surface rounded-xl shadow-lg border border-border overflow-hidden',
               'animate-bounce-in',
               alignClasses[align]
             )}

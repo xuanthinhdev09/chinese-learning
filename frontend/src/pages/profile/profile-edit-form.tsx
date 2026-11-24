@@ -9,10 +9,6 @@ export interface ProfileEditFormProps {
   onCancel: () => void;
 }
 
-/**
- * Inline edit form replacing the profile card in edit mode:
- * avatar emoji picker + username field, Lưu/Hủy actions.
- */
 export function ProfileEditForm({ onCancel }: ProfileEditFormProps) {
   const user = useAuthStore((s) => s.user);
   const { t } = useTranslation();
@@ -31,8 +27,6 @@ export function ProfileEditForm({ onCancel }: ProfileEditFormProps) {
       return;
     }
 
-    // Only send what changed so an untouched form never trips the
-    // backend uniqueness/validity checks.
     const payload: { username?: string; avatar?: string } = {};
     if (username.trim() !== user?.username) payload.username = username.trim();
     if (avatar !== user?.avatar) payload.avatar = avatar;
@@ -49,18 +43,18 @@ export function ProfileEditForm({ onCancel }: ProfileEditFormProps) {
     || (updateProfileMutation.error ? translateApiError(updateProfileMutation.error, t) : '');
 
   return (
-    <form onSubmit={handleSubmit} className="text-left">
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Avatar
+    <form onSubmit={handleSubmit} className="text-left space-y-5">
+      <div>
+        <label className="block text-sm font-semibold text-foreground mb-2">
+          {t('profile.avatarPickerLabel')}
         </label>
         <AvatarEmojiPicker value={avatar} onChange={setAvatar} />
       </div>
 
-      <div className="mb-4">
+      <div>
         <label
           htmlFor="username"
-          className="block text-sm font-medium text-gray-700 mb-1"
+          className="block text-sm font-semibold text-foreground mb-1.5"
         >
           {t('profile.username')}
         </label>
@@ -69,13 +63,13 @@ export function ProfileEditForm({ onCancel }: ProfileEditFormProps) {
           type="text"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+          className="input"
           placeholder={t('profile.usernamePlaceholder')}
         />
       </div>
 
       {errorMessage && (
-        <p className="text-sm text-red-600 mb-4" role="alert">
+        <p className="text-sm text-destructive" role="alert">
           {errorMessage}
         </p>
       )}
@@ -84,7 +78,7 @@ export function ProfileEditForm({ onCancel }: ProfileEditFormProps) {
         <button
           type="submit"
           disabled={updateProfileMutation.isPending}
-          className="flex-1 bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50"
+          className="btn-primary btn-md flex-1"
         >
           {updateProfileMutation.isPending ? t('profile.saving') : t('common.save')}
         </button>
@@ -92,7 +86,7 @@ export function ProfileEditForm({ onCancel }: ProfileEditFormProps) {
           type="button"
           onClick={onCancel}
           disabled={updateProfileMutation.isPending}
-          className="flex-1 bg-gray-100 text-gray-700 px-6 py-2 rounded-lg font-medium hover:bg-gray-200 transition disabled:opacity-50"
+          className="btn-ghost btn-md flex-1 border border-border"
         >
           {t('common.cancel')}
         </button>
