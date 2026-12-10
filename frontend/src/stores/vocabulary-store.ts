@@ -303,8 +303,8 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
   },
 
   resetQuiz: () => {
-    const { vocabularies, quizDistractorPool, currentLevel, languagePreference } = get();
-    if (!vocabularies.length || !currentLevel) return;
+    const { vocabularies, quizDistractorPool, languagePreference } = get();
+    if (!vocabularies.length) return;
 
     const options = createQuizOptions(
       vocabularies[0],

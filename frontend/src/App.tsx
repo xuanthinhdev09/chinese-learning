@@ -46,8 +46,8 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   // Show loading while checking auth
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-gray-600">Loading...</div>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-muted font-medium">Loading...</div>
       </div>
     );
   }
@@ -82,8 +82,8 @@ function App() {
   // Show loading while checking auth on initial load
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-gray-600">Loading...</div>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-muted font-medium">Loading...</div>
       </div>
     );
   }

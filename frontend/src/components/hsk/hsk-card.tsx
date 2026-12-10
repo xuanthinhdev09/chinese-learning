@@ -14,12 +14,12 @@ export interface HskCardProps {
 }
 
 const hskColors = {
-  1: { bg: 'bg-hsk-1', light: 'bg-teal-50', text: 'text-teal-700', ring: 'ring-teal-500/30' },
-  2: { bg: 'bg-hsk-2', light: 'bg-sky-50', text: 'text-sky-700', ring: 'ring-sky-500/30' },
-  3: { bg: 'bg-hsk-3', light: 'bg-violet-50', text: 'text-violet-700', ring: 'ring-violet-500/30' },
-  4: { bg: 'bg-hsk-4', light: 'bg-amber-50', text: 'text-amber-700', ring: 'ring-amber-500/30' },
-  5: { bg: 'bg-hsk-5', light: 'bg-rose-50', text: 'text-rose-700', ring: 'ring-rose-500/30' },
-  6: { bg: 'bg-hsk-6', light: 'bg-slate-100', text: 'text-slate-700', ring: 'ring-slate-500/30' },
+  1: { bg: 'bg-hsk-1', light: 'bg-accent-light', text: 'text-[#3D7159] dark:text-[#7FB69E]', ring: 'ring-hsk-1/30' },
+  2: { bg: 'bg-hsk-2', light: 'bg-background-alt', text: 'text-[#2E5770] dark:text-[#7FB2D1]', ring: 'ring-hsk-2/30' },
+  3: { bg: 'bg-hsk-3', light: 'bg-background-alt', text: 'text-[#654975] dark:text-[#C1A3D1]', ring: 'ring-hsk-3/30' },
+  4: { bg: 'bg-hsk-4', light: 'bg-energy-light', text: 'text-[#9E6711] dark:text-[#E5A93B]', ring: 'ring-hsk-4/30' },
+  5: { bg: 'bg-hsk-5', light: 'bg-primary-light', text: 'text-primary-dark dark:text-primary', ring: 'ring-hsk-5/30' },
+  6: { bg: 'bg-hsk-6', light: 'bg-background-alt', text: 'text-foreground', ring: 'ring-hsk-6/30' },
 };
 
 export default function HskCard({
@@ -85,7 +85,7 @@ export default function HskCard({
         <div className="flex items-start justify-between gap-2 mb-4">
           <div
             className={cn(
-              'w-13 h-13 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105',
+              'w-13 h-13 sm:w-14 sm:h-14 rounded-xl flex flex-col items-center justify-center text-[#FBF7EE] shadow-sm ring-1 ring-inset ring-white/25 transition-transform group-hover:scale-105',
               colors.bg
             )}
           >

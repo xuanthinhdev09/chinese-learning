@@ -57,9 +57,9 @@ export interface CircularProgressProps {
 }
 
 const circleColorClasses = {
-  primary: '#0D9488',
-  accent: '#16A34A',
-  warning: '#F59E0B',
+  primary: 'rgb(var(--rgb-primary))',
+  accent: 'rgb(var(--rgb-accent))',
+  warning: 'rgb(var(--rgb-warning))',
 };
 
 export const CircularProgress = React.forwardRef<SVGSVGElement, CircularProgressProps>(
@@ -95,7 +95,7 @@ export const CircularProgress = React.forwardRef<SVGSVGElement, CircularProgress
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#E5E7EB"
+            stroke="rgb(var(--rgb-border))"
             strokeWidth={strokeWidth}
           />
           {/* Progress circle */}

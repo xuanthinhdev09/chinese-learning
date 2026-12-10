@@ -5,6 +5,8 @@ import { useAuthStore } from '../../stores/auth-store';
 import { translateApiError } from '../../utils/translate-api-error';
 import { Button, Input } from '../../components/ui';
 import { LanguageToggle } from '../../components/layout/language-toggle/language-toggle';
+import { ThemeToggle } from '../../components/layout/theme-toggle';
+import { MoonGateBackdrop } from '../../components/common/study-decor';
 
 type ErrorKind = '' | 'mismatch' | 'tooShort' | 'api';
 
@@ -55,18 +57,23 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center px-4 py-12 bg-gradient-to-br from-primary-light/70 via-background to-energy-light/60">
-      <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+    <div className="relative min-h-screen flex items-center justify-center px-4 py-12 bg-background overflow-hidden">
+      <MoonGateBackdrop />
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 flex items-center gap-2">
+        <ThemeToggle />
         <LanguageToggle />
       </div>
 
-      <div className="max-w-md w-full">
+      <div className="relative z-10 max-w-md w-full">
         {/* Brand Header */}
         <div className="text-center mb-8 animate-fade-in">
-          <div className="w-18 h-18 bg-gradient-to-br from-primary to-primary-dark rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-primary">
-            <span className="text-white font-bold text-4xl chinese-text">中</span>
+          <div className="seal-stamp w-18 h-18 rounded-2xl mx-auto mb-4 text-5xl">
+            书
           </div>
-          <h1 className="text-3xl font-extrabold text-foreground font-display">HSK Learning</h1>
+          <h1 className="text-3xl font-extrabold text-foreground font-display flex items-baseline justify-center gap-2">
+            <span>Thư Phòng</span>
+            <span className="calligraphy-text text-2xl font-normal text-primary">书房</span>
+          </h1>
           <p className="mt-1.5 text-sm text-muted">{t('auth.register.subtitle')}</p>
         </div>
 

@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../stores/auth-store';
 import { PageLoading } from '../../components/common';
+import { LanternAccent } from '../../components/common/study-decor';
+import { CalligraphyScrollWidget } from '../../components/common/study-room-scene';
 import { getLessonStatus } from '../../api/daily-session';
 import { useCurrentLesson, useDailySession } from '../../hooks/use-daily-session';
 import { cn } from '../../utils/cn';
@@ -107,12 +109,21 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Daily Mission Hero + Continue Current Lesson */}
         <div className="lg:col-span-7 space-y-6">
-          {/* Daily Mission Hero */}
-          <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-dark via-primary to-teal-500 text-white p-6 sm:p-8 shadow-primary">
-            {/* Subtle decorative Hanzi watermark */}
+          {/* Daily Mission Hero — Rosewood & Vermilion Study Banner */}
+          <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#4A2212] via-[#7A231B] to-[#9E2A22] text-[#FBF7EE] p-6 sm:p-8 shadow-primary border border-[#F5B301]/20">
+            {/* Warm lantern corner glow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-12 right-6 h-44 w-44 rounded-full opacity-30 blur-2xl"
+              style={{ background: 'radial-gradient(circle, #FFB347, transparent 70%)' }}
+            />
+            {/* Hanging lantern accent */}
+            <LanternAccent className="absolute top-0 right-6 sm:right-10 w-10 sm:w-12 opacity-90" />
+
+            {/* Subtle decorative calligraphy watermark */}
             <span
               aria-hidden="true"
-              className="pointer-events-none select-none chinese-text absolute -right-4 -bottom-8 text-[9rem] sm:text-[11rem] font-bold leading-none text-white/[0.09]"
+              className="pointer-events-none select-none calligraphy-text absolute -right-2 -bottom-6 text-[9.5rem] sm:text-[11.5rem] leading-none text-[#FBF7EE]/[0.09]"
             >
               学
             </span>
@@ -167,8 +178,8 @@ export default function DashboardPage() {
                   className={cn(
                     'inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm sm:text-base font-bold transition-all active:scale-[0.98]',
                     completedToday
-                      ? 'bg-white text-primary-dark hover:bg-primary-light shadow-md'
-                      : 'bg-energy text-white hover:bg-energy-dark shadow-energy'
+                      ? 'bg-[#FBF7EE] text-[#7A231B] hover:bg-[#F6EFE0] shadow-md'
+                      : 'bg-energy text-[#FFFDF8] hover:bg-energy-dark shadow-energy'
                   )}
                 >
                   <span>{completedToday ? t('dashboard.practiceMore') : t('dashboard.startToday')}</span>
@@ -217,7 +228,7 @@ export default function DashboardPage() {
                       className={cn(
                         'flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-medium transition-colors',
                         stage.done
-                          ? 'border-accent/30 bg-accent-light/50 text-emerald-900'
+                          ? 'border-accent/35 bg-accent-light/60 text-accent-hover dark:text-accent'
                           : isNext
                             ? 'border-primary/40 bg-primary-subtle text-primary-dark font-semibold'
                             : 'border-border bg-background-alt/50 text-muted'
@@ -260,8 +271,11 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Right Column: Weekly Habit Streak + Spaced Repetition Review */}
+        {/* Right Column: Calligraphy Scroll + Weekly Habit Streak + Spaced Repetition Review */}
         <div className="lg:col-span-5 space-y-6">
+          {/* Hanging Calligraphy Scroll — Chữ hôm nay */}
+          <CalligraphyScrollWidget />
+
           {/* Weekly Streak Card */}
           <section className="card p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-5">
@@ -343,7 +357,7 @@ export default function DashboardPage() {
                   'inline-flex items-center justify-center rounded-xl px-3 py-1.5 text-sm font-extrabold',
                   dueVocabTotal > 0
                     ? 'bg-energy-light text-energy-dark'
-                    : 'bg-accent-light text-emerald-800'
+                    : 'bg-accent-light text-accent-hover dark:text-accent'
                 )}
               >
                 {dueVocabTotal > 0 ? `${dueVocabTotal}` : '✓'}

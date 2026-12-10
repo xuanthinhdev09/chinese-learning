@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { hskApi } from '../../api/hsk-api';
 import { useCurrentLesson } from '../../hooks/use-daily-session';
 import HskCard from '../../components/hsk/hsk-card';
+import { BookshelfEmblem } from '../../components/common/study-room-scene';
 
 export default function HskListPage() {
   const { t } = useTranslation();
@@ -17,11 +18,14 @@ export default function HskListPage() {
 
   return (
     <div className="space-y-8 animate-fade-in">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground font-display">
-          {t('hsk.title')}
-        </h1>
-        <p className="mt-1.5 text-sm sm:text-base text-muted">{t('hsk.subtitle')}</p>
+      <div className="flex items-center gap-3.5">
+        <BookshelfEmblem />
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground font-display">
+            {t('hsk.title')}
+          </h1>
+          <p className="mt-1 text-sm sm:text-base text-muted">{t('hsk.subtitle')}</p>
+        </div>
       </div>
 
       {isLoading && (

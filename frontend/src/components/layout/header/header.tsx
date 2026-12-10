@@ -11,8 +11,11 @@ import {
   DropdownSeparator,
 } from '../../ui/dropdown/dropdown';
 import { LanguageToggle } from '../language-toggle/language-toggle';
+import { ThemeToggle } from '../theme-toggle';
 import { cn } from '../../../utils/cn';
 import { UserAvatar } from '../user-avatar';
+
+const HOME_HUB_URL = (import.meta.env.VITE_HOME_HUB_URL as string | undefined)?.trim();
 
 export interface HeaderProps {
   className?: string;
@@ -58,26 +61,42 @@ export const Header = React.forwardRef<HTMLElement, HeaderProps>(
       <header
         ref={ref}
         className={cn(
-          'sticky top-0 z-50 w-full border-b border-border/80 bg-surface/90 backdrop-blur-md',
+          'sticky top-0 z-50 w-full border-b border-border/90 bg-surface/92 backdrop-blur-md shadow-sm',
+          'before:block before:h-0.5 before:w-full before:bg-gradient-to-r before:from-wood/70 before:via-primary/80 before:to-wood/70',
           className
         )}
       >
         <div className="container-custom">
           <div className="flex h-16 items-center justify-between gap-4">
-            {/* Brand Logo */}
-            <Link
-              to="/dashboard"
-              className="flex items-center gap-2.5 group shrink-0"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-dark text-white font-bold text-lg chinese-text shadow-sm transition-transform group-hover:scale-105">
-                中
-              </span>
-              <div className="flex flex-col leading-none">
-                <span className="font-display font-bold text-base sm:text-lg text-foreground tracking-tight">
-                  HSK Learning
+            {/* Brand Logo — Vermilion Seal Stamp (印章) */}
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              {HOME_HUB_URL && (
+                <a
+                  href={HOME_HUB_URL}
+                  title="Về ngôi nhà (Home Hub)"
+                  className="inline-flex items-center gap-1 rounded-xl border border-border bg-background-alt/70 px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-primary/40 hover:bg-surface hover:text-foreground"
+                >
+                  <span aria-hidden="true">🏠</span>
+                  <span className="hidden sm:inline">Về nhà</span>
+                </a>
+              )}
+              <Link
+                to="/dashboard"
+                className="flex items-center gap-2.5 group shrink-0"
+              >
+                <span className="seal-stamp h-9 w-9 text-2xl leading-none transition-transform group-hover:scale-105 group-hover:-rotate-3">
+                  书
                 </span>
-              </div>
-            </Link>
+                <div className="flex flex-col leading-none">
+                  <span className="font-display font-bold text-base sm:text-lg text-foreground tracking-tight flex items-baseline gap-1.5">
+                    <span>Thư Phòng</span>
+                    <span className="calligraphy-text text-sm sm:text-base font-normal text-primary opacity-90">
+                      书房
+                    </span>
+                  </span>
+                </div>
+              </Link>
+            </div>
 
             {/* Primary Desktop Navigation */}
             {isAuthenticated && (
@@ -134,6 +153,7 @@ export const Header = React.forwardRef<HTMLElement, HeaderProps>(
                   <span>{streak}</span>
                 </Link>
 
+                <ThemeToggle />
                 <LanguageToggle />
 
                 <Dropdown
@@ -167,6 +187,7 @@ export const Header = React.forwardRef<HTMLElement, HeaderProps>(
               </div>
             ) : (
               <div className="flex items-center gap-2.5">
+                <ThemeToggle />
                 <LanguageToggle />
                 <Button
                   variant="ghost"

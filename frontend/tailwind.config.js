@@ -9,62 +9,68 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#0D9488',
-          dark: '#0F766E',
-          light: '#E6F7F5',
-          subtle: '#F0FDFA',
+          DEFAULT: 'rgb(var(--rgb-primary) / <alpha-value>)',
+          dark: 'rgb(var(--rgb-primary-dark) / <alpha-value>)',
+          light: 'rgb(var(--rgb-primary-light) / <alpha-value>)',
+          subtle: 'rgb(var(--rgb-primary-subtle) / <alpha-value>)',
         },
         secondary: {
-          DEFAULT: '#14B8A6',
+          DEFAULT: 'rgb(var(--rgb-secondary) / <alpha-value>)',
         },
         energy: {
-          DEFAULT: '#F97316',
-          dark: '#EA580C',
-          light: '#FFF3E8',
+          DEFAULT: 'rgb(var(--rgb-energy) / <alpha-value>)',
+          dark: 'rgb(var(--rgb-energy-dark) / <alpha-value>)',
+          light: 'rgb(var(--rgb-energy-light) / <alpha-value>)',
         },
         accent: {
-          DEFAULT: '#16A34A',
-          hover: '#15803D',
-          light: '#DCFCE7',
+          DEFAULT: 'rgb(var(--rgb-accent) / <alpha-value>)',
+          hover: 'rgb(var(--rgb-accent-hover) / <alpha-value>)',
+          light: 'rgb(var(--rgb-accent-light) / <alpha-value>)',
+        },
+        wood: {
+          DEFAULT: 'rgb(var(--rgb-wood) / <alpha-value>)',
+          light: 'rgb(var(--rgb-wood-light) / <alpha-value>)',
+          dark: 'rgb(var(--rgb-wood-dark) / <alpha-value>)',
         },
         surface: {
-          DEFAULT: '#FFFFFF',
+          DEFAULT: 'rgb(var(--rgb-surface) / <alpha-value>)',
         },
         background: {
-          DEFAULT: '#FAF8F5',
-          alt: '#F3EFE8',
+          DEFAULT: 'rgb(var(--rgb-background) / <alpha-value>)',
+          alt: 'rgb(var(--rgb-background-alt) / <alpha-value>)',
         },
         foreground: {
-          DEFAULT: '#1C1917',
+          DEFAULT: 'rgb(var(--rgb-foreground) / <alpha-value>)',
         },
         muted: {
-          DEFAULT: '#6B655E',
+          DEFAULT: 'rgb(var(--rgb-muted) / <alpha-value>)',
         },
         border: {
-          DEFAULT: '#E7E1D7',
+          DEFAULT: 'rgb(var(--rgb-border) / <alpha-value>)',
         },
         destructive: {
-          DEFAULT: '#DC2626',
-          light: '#FEE2E2',
+          DEFAULT: 'rgb(var(--rgb-destructive) / <alpha-value>)',
+          light: 'rgb(var(--rgb-destructive-light) / <alpha-value>)',
         },
         warning: {
-          DEFAULT: '#D97706',
-          light: '#FEF3C7',
+          DEFAULT: 'rgb(var(--rgb-warning) / <alpha-value>)',
+          light: 'rgb(var(--rgb-warning-light) / <alpha-value>)',
         },
-        // HSK Level Colors
+        // Traditional Chinese mineral pigments for HSK Levels
         hsk: {
-          1: '#0D9488', // Jade Teal - Beginner
-          2: '#0284C7', // Sky Blue - Elementary
-          3: '#7C3AED', // Violet - Intermediate
-          4: '#D97706', // Amber - Upper Intermediate
-          5: '#E11D48', // Crimson - Advanced
-          6: '#334155', // Slate Ink - Proficient
+          1: '#4E8B6F', // Trà xanh / Celadon
+          2: '#3B6E8C', // Thanh hoa / Indigo porcelain
+          3: '#7B5B8C', // Tử đằng / Wisteria
+          4: '#C28222', // Hổ phách / Amber gold
+          5: '#B82925', // Chu sa / Vermilion
+          6: '#4A403A', // Mặc thạch / Inkstone
         },
       },
       fontFamily: {
         sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
         display: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
         chinese: ['"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+        calligraphy: ['"Ma Shan Zheng"', '"KaiTi"', '"STKaiti"', '"Noto Sans SC"', 'serif'],
       },
       fontSize: {
         xs: ['0.75rem', { lineHeight: '1.1rem' }],
@@ -91,13 +97,13 @@ export default {
         '2xl': '1.25rem',
       },
       boxShadow: {
-        sm: '0 1px 2px 0 rgb(28 25 23 / 0.04)',
-        card: '0 2px 8px -2px rgb(28 25 23 / 0.06), 0 1px 2px -1px rgb(28 25 23 / 0.04)',
-        md: '0 6px 16px -4px rgb(28 25 23 / 0.08), 0 2px 4px -2px rgb(28 25 23 / 0.04)',
-        lg: '0 12px 28px -6px rgb(28 25 23 / 0.12), 0 4px 8px -4px rgb(28 25 23 / 0.05)',
-        xl: '0 20px 36px -8px rgb(28 25 23 / 0.14)',
-        primary: '0 8px 20px -4px rgb(13 148 136 / 0.30)',
-        energy: '0 8px 20px -4px rgb(249 115 22 / 0.32)',
+        sm: '0 1px 2px 0 rgb(61 30 15 / 0.06)',
+        card: '0 2px 10px -2px rgb(61 30 15 / 0.08), 0 1px 2px -1px rgb(61 30 15 / 0.05)',
+        md: '0 8px 18px -4px rgb(61 30 15 / 0.11), 0 2px 4px -2px rgb(61 30 15 / 0.05)',
+        lg: '0 14px 28px -6px rgb(61 30 15 / 0.15), 0 4px 8px -4px rgb(61 30 15 / 0.06)',
+        xl: '0 22px 38px -8px rgb(61 30 15 / 0.18)',
+        primary: '0 8px 22px -4px rgb(184 41 37 / 0.30)',
+        energy: '0 8px 22px -4px rgb(200 138 30 / 0.32)',
       },
       transitionDuration: {
         '150': '150ms',
@@ -114,6 +120,7 @@ export default {
         'bounce-in': 'bounceIn 0.35s ease-out',
         'shake': 'shake 0.3s ease-in-out',
         'pulse-soft': 'pulseSoft 2.4s ease-in-out infinite',
+        'lantern-sway': 'lanternSway 4.2s ease-in-out infinite',
       },
       keyframes: {
         fadeIn: {
@@ -137,6 +144,10 @@ export default {
         pulseSoft: {
           '0%, 100%': { transform: 'scale(1)', opacity: '1' },
           '50%': { transform: 'scale(1.04)', opacity: '0.88' },
+        },
+        lanternSway: {
+          '0%, 100%': { transform: 'rotate(-3deg)' },
+          '50%': { transform: 'rotate(3deg)' },
         },
       },
     },

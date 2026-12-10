@@ -13,7 +13,7 @@ const variantClasses: Record<BadgeVariant, string> = {
   energy: 'badge-energy',
   accent: 'badge-accent',
   warning: 'badge-warning',
-  destructive: 'bg-destructive-light text-red-800',
+  destructive: 'bg-destructive-light text-destructive',
   muted: 'bg-background-alt text-muted',
 };
 

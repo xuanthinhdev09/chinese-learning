@@ -3,28 +3,42 @@
 @tailwind utilities;
 
 :root {
-  /* Jade & Sunrise — Warm Daily Learning Palette */
-  --color-primary: #0D9488;
-  --color-primary-dark: #0F766E;
-  --color-primary-light: #E6F7F5;
-  --color-secondary: #14B8A6;
-  --color-energy: #F97316;
-  --color-energy-dark: #EA580C;
-  --color-energy-light: #FFF3E8;
-  --color-accent: #16A34A;
-  --color-surface: #FFFFFF;
-  --color-background: #FAF8F5;
-  --color-background-alt: #F3EFE8;
-  --color-foreground: #1C1917;
-  --color-muted: #6B655E;
-  --color-border: #E7E1D7;
-  --color-destructive: #DC2626;
-  --color-warning: #D97706;
+  /* Thư Phòng 书房 — Day (Xuan Paper, Vermilion Seal, Celadon Tea, Rosewood) */
+  --rgb-primary: 184 41 37;          /* #B82925 Vermilion / Đỏ son */
+  --rgb-primary-dark: 143 29 26;     /* #8F1D1A Deep seal red */
+  --rgb-primary-light: 249 233 227;  /* #F9E9E3 Soft vermilion wash */
+  --rgb-primary-subtle: 253 246 243; /* #FDF6F3 Very soft wash */
+  --rgb-secondary: 139 74 43;        /* #8B4A2B Rosewood */
+
+  --rgb-energy: 200 138 30;          /* #C88A1E Antique lantern gold */
+  --rgb-energy-dark: 158 103 17;     /* #9E6711 Deep amber */
+  --rgb-energy-light: 251 241 217;   /* #FBF1D9 Warm gold wash */
+
+  --rgb-accent: 78 139 111;          /* #4E8B6F Celadon tea / Bamboo */
+  --rgb-accent-hover: 61 113 89;     /* #3D7159 */
+  --rgb-accent-light: 227 241 234;   /* #E3F1EA */
+
+  --rgb-wood: 90 45 23;              /* #5A2D17 Timber beam */
+  --rgb-wood-light: 139 74 43;       /* #8B4A2B */
+  --rgb-wood-dark: 61 30 15;         /* #3D1E0F */
+
+  --rgb-surface: 251 247 238;        /* #FBF7EE Crisp Xuan paper card */
+  --rgb-background: 246 239 224;     /* #F6EFE0 Warm parchment wall */
+  --rgb-background-alt: 237 225 200; /* #EDE1C8 Aged paper */
+  --rgb-foreground: 35 23 16;        /* #231710 Calligraphy ink */
+  --rgb-muted: 122 99 82;            /* #7A6352 Warm sepia */
+  --rgb-border: 223 208 180;         /* #DFD0B4 Fine timber rule */
+
+  --rgb-destructive: 193 18 31;      /* #C1121F */
+  --rgb-destructive-light: 252 228 228;
+  --rgb-warning: 194 130 34;         /* #C28222 */
+  --rgb-warning-light: 251 241 217;
 
   /* Typography */
   --font-display: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   --font-chinese: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-calligraphy: 'Ma Shan Zheng', 'KaiTi', 'STKaiti', serif;
 
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -32,15 +46,37 @@
   --transition-slow: 300ms cubic-bezier(0, 0, 0.2, 1);
 }
 
-/* Dark Mode Tokens (reserved for future toggle) */
+/* Thư Phòng 书房 — Night (Lantern-lit Study, Warm Ebony & Amber) */
 .dark {
-  --color-surface: #1C1917;
-  --color-background: #141210;
-  --color-background-alt: #26221F;
-  --color-foreground: #FAF8F5;
-  --color-muted: #A8A29E;
-  --color-border: #3A342F;
-  --color-primary-light: #134E4A;
+  --rgb-primary: 217 78 69;          /* #D94E45 Warm vermilion glow */
+  --rgb-primary-dark: 238 112 103;   /* #EE7067 Lighter hover text/accent on dark */
+  --rgb-primary-light: 64 28 25;     /* #401C19 */
+  --rgb-primary-subtle: 46 24 22;    /* #2E1816 */
+  --rgb-secondary: 179 116 74;       /* #B3744A */
+
+  --rgb-energy: 229 169 59;          /* #E5A93B Lantern gold */
+  --rgb-energy-dark: 245 196 105;    /* #F5C469 */
+  --rgb-energy-light: 59 43 20;      /* #3B2B14 */
+
+  --rgb-accent: 106 165 139;         /* #6AA58B Night celadon */
+  --rgb-accent-hover: 127 182 158;
+  --rgb-accent-light: 28 50 41;      /* #1C3229 */
+
+  --rgb-wood: 169 113 75;            /* #A9714B */
+  --rgb-wood-light: 196 142 104;
+  --rgb-wood-dark: 30 20 14;
+
+  --rgb-surface: 35 26 20;           /* #231A14 Dark lacquer card */
+  --rgb-background: 24 18 14;        /* #18120E Study at night */
+  --rgb-background-alt: 46 35 27;    /* #2E231B */
+  --rgb-foreground: 245 233 211;     /* #F5E9D3 Warm rice paper text */
+  --rgb-muted: 181 158 136;          /* #B59E88 */
+  --rgb-border: 69 52 40;            /* #453428 */
+
+  --rgb-destructive: 239 102 96;
+  --rgb-destructive-light: 66 24 24;
+  --rgb-warning: 229 169 59;
+  --rgb-warning-light: 59 43 20;
 }
 
 @layer base {
@@ -49,17 +85,34 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground font-sans antialiased transition-colors duration-300;
     font-feature-settings: 'liga' 1, 'calt' 1;
+    background-image:
+      radial-gradient(rgb(var(--rgb-wood) / 0.035) 1px, transparent 1px),
+      radial-gradient(ellipse at 50% 0%, rgb(var(--rgb-energy) / 0.06), transparent 65%);
+    background-size: 26px 26px, 100% 100%;
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(rgb(255 195 110 / 0.03) 1px, transparent 1px),
+      radial-gradient(ellipse at 50% 0%, rgb(255 160 60 / 0.09), transparent 55%);
+    background-size: 26px 26px, 100% 100%;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight;
   }
 
-  /* Chinese text class */
+  /* Chinese text class for study legibility */
   .chinese-text {
     @apply font-chinese;
+  }
+
+  /* Calligraphy text for decorative seal / scroll / watermark */
+  .calligraphy-text {
+    @apply font-calligraphy;
   }
 
   /* Focus visible for keyboard navigation */
@@ -74,6 +127,25 @@
 }
 
 @layer components {
+  /* Vermilion Chinese Seal Stamp (印章) */
+  .seal-stamp {
+    @apply inline-flex items-center justify-center rounded-lg font-calligraphy text-[#FBF7EE] select-none;
+    background: linear-gradient(145deg, #C9332D 0%, #9E1E1B 100%);
+    box-shadow:
+      inset 0 0 0 1.5px rgb(251 247 238 / 0.4),
+      0 3px 10px -2px rgb(158 30 27 / 0.4);
+  }
+
+  /* Tianzige (田字格) — subtle calligraphy practice grid behind large Hanzi */
+  .tianzige {
+    position: relative;
+    border: 1.5px solid rgb(var(--rgb-primary) / 0.25);
+    background-color: rgb(var(--rgb-background) / 0.55);
+    background-image:
+      linear-gradient(to right, transparent calc(50% - 0.5px), rgb(var(--rgb-primary) / 0.14) calc(50% - 0.5px), rgb(var(--rgb-primary) / 0.14) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+      linear-gradient(to bottom, transparent calc(50% - 0.5px), rgb(var(--rgb-primary) / 0.14) calc(50% - 0.5px), rgb(var(--rgb-primary) / 0.14) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  }
+
   /* Button Base */
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-150;
@@ -83,11 +155,11 @@
   }
 
   .btn-primary {
-    @apply btn bg-primary text-white shadow-sm hover:bg-primary-dark hover:shadow-primary;
+    @apply btn bg-primary text-[#FBF7EE] shadow-sm hover:bg-primary-dark hover:shadow-primary;
   }
 
   .btn-energy {
-    @apply btn bg-energy text-white shadow-sm hover:bg-energy-dark hover:shadow-energy;
+    @apply btn bg-energy text-[#FFFDF8] shadow-sm hover:bg-energy-dark hover:shadow-energy;
   }
 
   .btn-secondary {
@@ -114,14 +186,14 @@
     @apply px-6 py-3 text-base;
   }
 
-  /* Card Base */
+  /* Card Base — Xuan paper sheet with fine timber border */
   .card {
     @apply bg-surface rounded-2xl border border-border shadow-card;
     @apply transition-all duration-200;
   }
 
   .card-interactive {
-    @apply card hover:shadow-md hover:-translate-y-0.5 hover:border-primary/35 cursor-pointer;
+    @apply card hover:shadow-md hover:-translate-y-0.5 hover:border-primary/40 cursor-pointer;
   }
 
   .card-elevated {
@@ -154,11 +226,11 @@
   }
 
   .badge-accent {
-    @apply badge bg-accent-light text-emerald-800;
+    @apply badge bg-accent-light text-accent-hover dark:text-accent;
   }
 
   .badge-warning {
-    @apply badge bg-warning-light text-amber-800;
+    @apply badge bg-warning-light text-energy-dark;
   }
 
   /* Progress Bar */
@@ -201,7 +273,7 @@
   }
 }
 
-/* Custom warm scrollbar */
+/* Custom warm parchment scrollbar */
 ::-webkit-scrollbar {
   @apply w-2 h-2;
 }
@@ -211,7 +283,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-border rounded-full hover:bg-muted/40;
+  @apply bg-border rounded-full hover:bg-muted/50;
 }
 
 /* Loading spinner */
@@ -221,4 +293,50 @@
 
 .spinner-lg {
   @apply h-8 w-8;
+}
+
+/* Thư Phòng 书房 — Living Room Object Animations */
+@keyframes studySteam {
+  0% { opacity: 0; transform: translateY(0); }
+  30% { opacity: 0.72; }
+  100% { opacity: 0; transform: translateY(-20px); }
+}
+
+@keyframes studyCatTail {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(15deg); }
+}
+
+@keyframes studyZzz {
+  0% { opacity: 0; transform: translate(0, 0); }
+  30% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(-8px, -16px); }
+}
+
+@keyframes studyHanziDraw {
+  0% { stroke-dashoffset: 600; fill-opacity: 0; }
+  70% { stroke-dashoffset: 0; fill-opacity: 0; }
+  100% { stroke-dashoffset: 0; fill-opacity: 1; }
+}
+
+.study-steam {
+  opacity: 0;
+  animation: studySteam 3.2s ease-out infinite;
+}
+
+.study-cat-tail {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: studyCatTail 3s ease-in-out infinite;
+}
+
+.study-zzz {
+  opacity: 0;
+  animation: studyZzz 3s ease-out infinite;
+}
+
+.study-hanzi-draw {
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  animation: studyHanziDraw 2.1s ease forwards;
 }
