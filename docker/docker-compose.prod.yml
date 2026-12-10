@@ -78,8 +78,7 @@ services:
     container_name: chinese_learning_nginx_prod
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:8102:80"
     volumes:
       - ./nginx/ssl:/etc/nginx/ssl:ro
       # ACME HTTP-01 challenge files (see docs/deployment-guide.md)
