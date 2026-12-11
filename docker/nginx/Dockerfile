@@ -5,7 +5,9 @@ WORKDIR /app
 
 # Accept API URL as build argument
 ARG VITE_API_URL=/api
+ARG VITE_HOME_HUB_URL=https://xuanthinhdev09.com
 ENV VITE_API_URL=${VITE_API_URL}
+ENV VITE_HOME_HUB_URL=${VITE_HOME_HUB_URL}
 
 # Copy frontend package files
 COPY frontend/package*.json ./

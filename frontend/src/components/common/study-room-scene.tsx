@@ -3,10 +3,13 @@ import { useThemeStore } from '../../stores/theme-store';
 import { useTtsAudio } from '../../hooks/use-tts-audio';
 import { cn } from '../../utils/cn';
 
+const HOME_HUB_URL = (import.meta.env.VITE_HOME_HUB_URL as string | undefined)?.trim();
+
 /**
  * Ambient room wall elements matching home-hub's 1F Thư Phòng:
  * - Two swaying red lanterns hanging from the ceiling
  * - Circular Moon Gate window (月洞门) with bamboo, mountains, and day/night sky + moon
+ *   Clickable when HOME_HUB_URL is configured — acts as a "gate" back to Home Hub
  */
 export function StudyRoomBackdrop() {
   const theme = useThemeStore((s) => s.theme);
@@ -60,61 +63,150 @@ export function StudyRoomBackdrop() {
         <path d="M41 75 v16 M45 75 v20 M49 75 v16" stroke="#f5b301" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
 
-      {/* Moon Gate Window (月洞门) on upper-right wall */}
-      <svg
-        viewBox="0 0 220 220"
-        className="hidden lg:block absolute top-24 right-8 xl:right-20 w-44 xl:w-52 opacity-40 dark:opacity-55 transition-opacity duration-500"
-      >
-        <defs>
-          <clipPath id="roomMoonWindowClip">
-            <circle cx="110" cy="110" r="92" />
-          </clipPath>
-        </defs>
-        <circle
-          cx="110"
-          cy="110"
-          r="92"
-          fill={isNight ? '#1e2a5a' : '#bfe6ff'}
-          className="transition-colors duration-700"
-        />
-        <g clipPath="url(#roomMoonWindowClip)">
-          {/* Moon at night, soft sun halo in day */}
+      {/* Moon Gate Window (月洞门) on upper-right wall — clickable gate to Home Hub */}
+      {HOME_HUB_URL && (
+        <a
+          href={HOME_HUB_URL}
+          title="Về ngôi nhà (Home Hub) — Nhấn vào cánh cửa trăng"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="pointer-events-auto hidden lg:block absolute top-24 right-8 xl:right-20 w-44 xl:w-52 opacity-40 dark:opacity-55 transition-opacity duration-500 hover:opacity-70 dark:hover:opacity-80 cursor-pointer"
+          style={{ outline: 'none' }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              window.open(HOME_HUB_URL, '_blank', 'noopener,noreferrer');
+            }
+          }}
+          tabIndex={0}
+          role="link"
+          aria-label="Về ngôi nhà (Home Hub)"
+        >
+          <svg viewBox="0 0 220 220" className="w-full h-full">
+            <defs>
+              <clipPath id="roomMoonWindowClip">
+                <circle cx="110" cy="110" r="92" />
+              </clipPath>
+            </defs>
+            <circle
+              cx="110"
+              cy="110"
+              r="92"
+              fill={isNight ? '#1e2a5a' : '#bfe6ff'}
+              className="transition-colors duration-700"
+            />
+            <g clipPath="url(#roomMoonWindowClip)">
+              {/* Moon at night, soft sun halo in day */}
+              <circle
+                cx="152"
+                cy="64"
+                r="19"
+                fill={isNight ? '#fef3c7' : '#fff7d6'}
+                opacity={isNight ? 0.95 : 0.75}
+              />
+              {/* Mountains */}
+              <path
+                d="M12 206 L72 136 L108 168 L154 118 L214 206 Z"
+                fill={isNight ? '#2b3a6b' : '#7aa7c7'}
+                className="transition-colors duration-700"
+              />
+              {/* Bamboo */}
+              <rect x="44" y="16" width="8" height="196" fill="#3f7d3a" />
+              <rect x="42" y="72" width="12" height="3" fill="#2f5e2b" />
+              <rect x="42" y="132" width="12" height="3" fill="#2f5e2b" />
+              <rect x="68" y="34" width="6" height="178" fill="#4d8f46" />
+              <rect x="66" y="102" width="10" height="3" fill="#2f5e2b" />
+              <path
+                d="M52 72 q24 -12 40 -3 q-20 8 -40 3 z M52 132 q24 -12 36 -2 q-20 7 -36 2 z M44 102 q-18 -10 -30 -2 q16 5 30 2 z"
+                fill="#4d9a47"
+              />
+            </g>
+            {/* Lattice */}
+            <g stroke="#5a2d17" strokeWidth="4" clipPath="url(#roomMoonWindowClip)">
+              <line x1="68" y1="16" x2="68" y2="206" />
+              <line x1="110" y1="16" x2="110" y2="206" />
+              <line x1="152" y1="16" x2="152" y2="206" />
+              <line x1="16" y1="68" x2="206" y2="68" />
+              <line x1="16" y1="110" x2="206" y2="110" />
+              <line x1="16" y1="152" x2="206" y2="152" />
+            </g>
+            <circle cx="110" cy="110" r="92" fill="none" stroke="#5a2d17" strokeWidth="10" />
+            <circle cx="110" cy="110" r="101" fill="none" stroke="#3d1e0f" strokeWidth="2.5" />
+            {/* Subtle glow ring on hover/focus */}
+            <circle
+              cx="110"
+              cy="110"
+              r="98"
+              fill="none"
+              stroke="#f5b301"
+              strokeWidth="2"
+              opacity="0"
+              className="group-hover:opacity-60 group-focus-visible:opacity-60 transition-opacity duration-300"
+            />
+          </svg>
+          {/* Tooltip label */}
+          <span className="sr-only">Cánh cửa trăng — Về ngôi nhà</span>
+          <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-background-alt/95 px-2 py-0.5 text-[10px] font-medium text-muted opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none">
+            🌙 Về ngôi nhà
+          </div>
+        </a>
+      )}
+      {!HOME_HUB_URL && (
+        <svg
+          viewBox="0 0 220 220"
+          className="hidden lg:block absolute top-24 right-8 xl:right-20 w-44 xl:w-52 opacity-40 dark:opacity-55 transition-opacity duration-500"
+        >
+          <defs>
+            <clipPath id="roomMoonWindowClip">
+              <circle cx="110" cy="110" r="92" />
+            </clipPath>
+          </defs>
           <circle
-            cx="152"
-            cy="64"
-            r="19"
-            fill={isNight ? '#fef3c7' : '#fff7d6'}
-            opacity={isNight ? 0.95 : 0.75}
-          />
-          {/* Mountains */}
-          <path
-            d="M12 206 L72 136 L108 168 L154 118 L214 206 Z"
-            fill={isNight ? '#2b3a6b' : '#7aa7c7'}
+            cx="110"
+            cy="110"
+            r="92"
+            fill={isNight ? '#1e2a5a' : '#bfe6ff'}
             className="transition-colors duration-700"
           />
-          {/* Bamboo */}
-          <rect x="44" y="16" width="8" height="196" fill="#3f7d3a" />
-          <rect x="42" y="72" width="12" height="3" fill="#2f5e2b" />
-          <rect x="42" y="132" width="12" height="3" fill="#2f5e2b" />
-          <rect x="68" y="34" width="6" height="178" fill="#4d8f46" />
-          <rect x="66" y="102" width="10" height="3" fill="#2f5e2b" />
-          <path
-            d="M52 72 q24 -12 40 -3 q-20 8 -40 3 z M52 132 q24 -12 36 -2 q-20 7 -36 2 z M44 102 q-18 -10 -30 -2 q16 5 30 2 z"
-            fill="#4d9a47"
-          />
-        </g>
-        {/* Lattice */}
-        <g stroke="#5a2d17" strokeWidth="4" clipPath="url(#roomMoonWindowClip)">
-          <line x1="68" y1="16" x2="68" y2="206" />
-          <line x1="110" y1="16" x2="110" y2="206" />
-          <line x1="152" y1="16" x2="152" y2="206" />
-          <line x1="16" y1="68" x2="206" y2="68" />
-          <line x1="16" y1="110" x2="206" y2="110" />
-          <line x1="16" y1="152" x2="206" y2="152" />
-        </g>
-        <circle cx="110" cy="110" r="92" fill="none" stroke="#5a2d17" strokeWidth="10" />
-        <circle cx="110" cy="110" r="101" fill="none" stroke="#3d1e0f" strokeWidth="2.5" />
-      </svg>
+          <g clipPath="url(#roomMoonWindowClip)">
+            {/* Moon at night, soft sun halo in day */}
+            <circle
+              cx="152"
+              cy="64"
+              r="19"
+              fill={isNight ? '#fef3c7' : '#fff7d6'}
+              opacity={isNight ? 0.95 : 0.75}
+            />
+            {/* Mountains */}
+            <path
+              d="M12 206 L72 136 L108 168 L154 118 L214 206 Z"
+              fill={isNight ? '#2b3a6b' : '#7aa7c7'}
+              className="transition-colors duration-700"
+            />
+            {/* Bamboo */}
+            <rect x="44" y="16" width="8" height="196" fill="#3f7d3a" />
+            <rect x="42" y="72" width="12" height="3" fill="#2f5e2b" />
+            <rect x="42" y="132" width="12" height="3" fill="#2f5e2b" />
+            <rect x="68" y="34" width="6" height="178" fill="#4d8f46" />
+            <rect x="66" y="102" width="10" height="3" fill="#2f5e2b" />
+            <path
+              d="M52 72 q24 -12 40 -3 q-20 8 -40 3 z M52 132 q24 -12 36 -2 q-20 7 -36 2 z M44 102 q-18 -10 -30 -2 q16 5 30 2 z"
+              fill="#4d9a47"
+            />
+          </g>
+          {/* Lattice */}
+          <g stroke="#5a2d17" strokeWidth="4" clipPath="url(#roomMoonWindowClip)">
+            <line x1="68" y1="16" x2="68" y2="206" />
+            <line x1="110" y1="16" x2="110" y2="206" />
+            <line x1="152" y1="16" x2="152" y2="206" />
+            <line x1="16" y1="68" x2="206" y2="68" />
+            <line x1="16" y1="110" x2="206" y2="110" />
+            <line x1="16" y1="152" x2="206" y2="152" />
+          </g>
+          <circle cx="110" cy="110" r="92" fill="none" stroke="#5a2d17" strokeWidth="10" />
+          <circle cx="110" cy="110" r="101" fill="none" stroke="#3d1e0f" strokeWidth="2.5" />
+        </svg>
+      )}
     </div>
   );
 }
@@ -132,6 +224,7 @@ const CAT_QUOTES = [
  * - Wood wainscoting + floorboards
  * - Left: Wooden bookshelf + Potted Bonsai
  * - Right: Tea table with steaming celadon teapot + 2 cups + Interactive sleeping orange cat
+ * - Small Moon Gate (小月洞门) decorative gate on the right wall — clickable when HOME_HUB_URL is set
  */
 export function StudyRoomFloor() {
   const [catMsg, setCatMsg] = useState<string | null>(null);
@@ -194,7 +287,7 @@ export function StudyRoomFloor() {
         </div>
 
         {/* Center-right: Tea table with steaming celadon teapot + Interactive sleeping orange cat */}
-        <div className="flex items-end gap-3 sm:gap-6">
+        <div className="flex items-end gap-3 sm:gap-6 relative">
           {/* Tea Table + Celadon Teapot + 2 Cups + Steam */}
           <svg viewBox="0 0 130 82" className="w-28 sm:w-32 h-20 shrink-0 pointer-events-none">
             {/* Steam */}
@@ -296,6 +389,88 @@ export function StudyRoomFloor() {
               </svg>
             </button>
           </div>
+
+          {/* Small Moon Gate (小月洞门) — decorative gate on right wall, clickable to Home Hub */}
+          {HOME_HUB_URL && (
+            <a
+              href={HOME_HUB_URL}
+              title="Về ngôi nhà (Home Hub) — Nhấn vào cánh cửa nhỏ"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pointer-events-auto relative group"
+              style={{ outline: 'none' }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  window.open(HOME_HUB_URL, '_blank', 'noopener,noreferrer');
+                }
+              }}
+              tabIndex={0}
+              role="link"
+              aria-label="Cánh cửa nhỏ về ngôi nhà"
+            >
+              <svg
+                viewBox="0 0 80 100"
+                className="w-14 h-20 shrink-0 transition-transform duration-300 group-hover:-translate-x-1 group-hover:scale-105"
+                aria-hidden="true"
+              >
+                <defs>
+                  <clipPath id="smallMoonGateClip">
+                    <path d="M40 8 L40 20 Q40 8 72 50 Q40 92 40 92 L40 80 Q40 20 8 50 Q40 8 40 8 Z" />
+                  </clipPath>
+                  <radialGradient id="gateGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#fef3c7" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="#f5b301" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                {/* Gate frame - wood */}
+                <path
+                  d="M40 8 L40 20 Q40 8 72 50 Q40 92 40 92 L40 80 Q40 20 8 50 Q40 8 40 8 Z"
+                  fill="#5a2d17"
+                  stroke="#3d1e0f"
+                  strokeWidth="2"
+                />
+                {/* Inner arch - lighter wood */}
+                <path
+                  d="M40 16 L40 26 Q40 16 64 50 Q40 84 40 84 L40 74 Q40 26 16 50 Q40 16 40 16 Z"
+                  fill="#7c3a1f"
+                />
+                {/* Gate opening - night sky with moon */}
+                <circle
+                  cx="40"
+                  cy="50"
+                  r="28"
+                  fill="#1e2a5a"
+                  clipPath="url(#smallMoonGateClip)"
+                />
+                {/* Moon */}
+                <circle cx="55" cy="35" r="6" fill="#fef3c7" opacity="0.95" clipPath="url(#smallMoonGateClip)" />
+                {/* Bamboo silhouette */}
+                <rect x="20" y="22" width="3" height="60" fill="#2f5e2b" clipPath="url(#smallMoonGateClip)" />
+                <rect x="18" y="45" width="7" height="2" fill="#2f5e2b" clipPath="url(#smallMoonGateClip)" />
+                <rect x="18" y="65" width="7" height="2" fill="#2f5e2b" clipPath="url(#smallMoonGateClip)" />
+                {/* Lattice bars */}
+                <g stroke="#3d1e0f" strokeWidth="2" clipPath="url(#smallMoonGateClip)">
+                  <line x1="40" y1="20" x2="40" y2="80" />
+                  <line x1="16" y1="50" x2="64" y2="50" />
+                </g>
+                {/* Subtle glow on hover */}
+                <ellipse
+                  cx="40"
+                  cy="50"
+                  rx="30"
+                  ry="32"
+                  fill="url(#gateGlow)"
+                  opacity="0"
+                  className="group-hover:opacity-100 transition-opacity duration-500"
+                />
+              </svg>
+              {/* Tooltip */}
+              <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-background-alt/95 px-2 py-0.5 text-[10px] font-medium text-muted opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none">
+                🏮 Về ngôi nhà
+              </div>
+            </a>
+          )}
         </div>
       </div>
 
