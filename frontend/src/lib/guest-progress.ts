@@ -55,13 +55,13 @@ export function saveGuestActivity(
   at = new Date().toISOString()
 ): GuestLessonRecord {
   const map = readMap();
+  const existing = map[lessonId];
   const record: GuestLessonRecord = {
-    vocabCompletedAt: null,
-    dialogueCompletedAt: null,
-    exercisesCompletedAt: null,
-    isCompleted: false,
-    completedAt: null,
-    ...(map[lessonId] ?? {}),
+    vocabCompletedAt: existing?.vocabCompletedAt ?? null,
+    dialogueCompletedAt: existing?.dialogueCompletedAt ?? null,
+    exercisesCompletedAt: existing?.exercisesCompletedAt ?? null,
+    isCompleted: existing?.isCompleted ?? false,
+    completedAt: existing?.completedAt ?? null,
   };
   const field = ACTIVITY_FIELD[activity];
   record[field] ??= at;
@@ -84,11 +84,11 @@ export function saveGuestLessonCompleted(
   at = new Date().toISOString()
 ): void {
   const map = readMap();
+  const existing = map[lessonId];
   map[lessonId] = {
-    vocabCompletedAt: null,
-    dialogueCompletedAt: null,
-    exercisesCompletedAt: null,
-    ...(map[lessonId] ?? {}),
+    vocabCompletedAt: existing?.vocabCompletedAt ?? null,
+    dialogueCompletedAt: existing?.dialogueCompletedAt ?? null,
+    exercisesCompletedAt: existing?.exercisesCompletedAt ?? null,
     isCompleted: true,
     completedAt: at,
   };
