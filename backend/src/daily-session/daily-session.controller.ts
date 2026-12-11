@@ -18,7 +18,7 @@ export class DailySessionController {
     @Query('courseId') courseId?: string
   ): Promise<DailySessionResponseDto> {
     if (user.isGuest) {
-      return this.dailySessionService.getGuestDailySession(courseId || undefined);
+      return this.dailySessionService.getGuestDailySession(user.guestId!, courseId || undefined);
     }
     return this.dailySessionService.getDailySession(user.userId, courseId || undefined);
   }
@@ -33,7 +33,7 @@ export class DailySessionController {
     @Query('courseId') courseId?: string
   ): Promise<CurrentLessonDto> {
     if (user.isGuest) {
-      return this.dailySessionService.getGuestCurrentLesson(courseId || undefined);
+      return this.dailySessionService.getGuestCurrentLesson(user.guestId!, courseId || undefined);
     }
     return this.dailySessionService.getCurrentLesson(user.userId);
   }
@@ -48,7 +48,7 @@ export class DailySessionController {
     @Body() dto: RecordDialogueReviewDto
   ): Promise<DialogueReviewResultDto> {
     if (user.isGuest) {
-      return this.dailySessionService.recordGuestDialogueReview(dto);
+      return this.dailySessionService.recordGuestDialogueReview(user.guestId!, dto);
     }
     return this.dailySessionService.recordDialogueReview(user.userId, dto);
   }
@@ -63,7 +63,7 @@ export class DailySessionController {
     @Body() dto: CompleteSessionDto
   ): Promise<CompleteSessionResultDto> {
     if (user.isGuest) {
-      return this.dailySessionService.completeGuestSession(dto);
+      return this.dailySessionService.completeGuestSession(user.guestId!, dto);
     }
     return this.dailySessionService.completeSession(user.userId, dto);
   }
@@ -78,7 +78,7 @@ export class DailySessionController {
     @Body() dto: CompleteActivityDto
   ): Promise<LessonProgressDto> {
     if (user.isGuest) {
-      return this.dailySessionService.completeGuestActivity(dto);
+      return this.dailySessionService.completeGuestActivity(user.guestId!, dto);
     }
     return this.dailySessionService.completeActivity(user.userId, dto);
   }
@@ -92,7 +92,7 @@ export class DailySessionController {
     @Query('lessonId') lessonId: string
   ): Promise<LessonProgressDto> {
     if (user.isGuest) {
-      return this.dailySessionService.getGuestLessonStatus(lessonId);
+      return this.dailySessionService.getGuestLessonStatus(user.guestId!, lessonId);
     }
     return this.dailySessionService.getLessonStatus(user.userId, lessonId);
   }

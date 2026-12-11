@@ -173,6 +173,7 @@
   },
   "learn": {
     "lessonLabel": "Bài {{order}}",
+    "lockedNotice": "Bài {{order}} chưa mở khóa — hãy hoàn thành bài trước trước.",
     "stage": {
       "vocab": "Từ vựng",
       "dialogue": "Luyện nghe",

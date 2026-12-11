@@ -6,7 +6,8 @@ import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { CurrentUser, CurrentUserData } from '../auth/decorators/current-user.decorator';
 
 // Nội dung từ vựng yêu cầu đăng nhập HOẶC guest id + bị chặn theo tiến độ học
-// tuần tự (guest bỏ qua lock); statistics chỉ là số liệu tổng hợp nên giữ public.
+// tuần tự (user: UserProgress, guest: GuestProgress); statistics chỉ là số
+// liệu tổng hợp nên giữ public.
 // Các route ghi (import/clear) vẫn JWT-only — method-level JwtAuthGuard chạy
 // sau class-level guard nên guest bị chặn tại đây.
 @UseGuards(OptionalJwtAuthGuard)
@@ -20,7 +21,7 @@ export class VocabularyController {
     @Param('lessonId') lessonId: string,
     @CurrentUser() user: CurrentUserData
   ) {
-    return this.vocabularyService.findByLesson(lessonId, user.userId, user.email, !!user.isGuest);
+    return this.vocabularyService.findByLesson(lessonId, user.userId, user.email, user.guestId);
   }
 
   @Get('hsk-level/:level')
@@ -30,7 +31,7 @@ export class VocabularyController {
     @CurrentUser() user: CurrentUserData
   ) {
     // Phạm vi "tất cả từ" bị cap theo tiến độ của user ngay trên server
-    return this.vocabularyService.findByHSKLevel(parseInt(level), user.userId, user.email, !!user.isGuest);
+    return this.vocabularyService.findByHSKLevel(parseInt(level), user.userId, user.email, user.guestId);
   }
 
   @Public()

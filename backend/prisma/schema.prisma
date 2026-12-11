@@ -202,6 +202,27 @@ model UserProgress {
   @@map("user_progress")
 }
 
+// Lesson progress for guest sessions. guestId is an opaque client-generated
+// token (X-Guest-Id) — no FK to users; lessonId is validated in the service
+// layer, keeping this table relation-free so guest writes never touch the
+// user-facing progress tables.
+model GuestProgress {
+  id                   String    @id @default(cuid())
+  guestId              String
+  lessonId             String
+  vocabCompletedAt     DateTime?
+  dialogueCompletedAt  DateTime?
+  exercisesCompletedAt DateTime?
+  isCompleted          Boolean   @default(false)
+  completedAt          DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@unique([guestId, lessonId])
+  @@index([guestId])
+  @@map("guest_progress")
+}
+
 // Cache row for one synthesized TTS audio file. Audio is immutable — a changed
 // synthesis parameter (text, voice, speed, pause, format) yields a new cacheKey.
 // Files live on disk under TTS_STORAGE_DIR; this table only maps key → file.

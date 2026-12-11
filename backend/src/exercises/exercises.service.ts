@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -53,13 +54,22 @@ export class ExercisesService {
     private readonly storage: ExerciseMediaStorage,
   ) {}
 
-  async getLessonExercises(lessonId: string): Promise<LessonExercisesResponseDto> {
+  async getLessonExercises(lessonId: string, guestId?: string): Promise<LessonExercisesResponseDto> {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id: lessonId },
-      select: { id: true, order: true, title: true },
+      select: { id: true, order: true, title: true, courseId: true },
     });
     if (!lesson) {
       throw new NotFoundException('LESSON_NOT_FOUND');
+    }
+    // Sequential unlock for guests — server-side GuestProgress is the truth;
+    // a locked lesson never serves workbook content. User principals keep the
+    // previous behavior (their vocab endpoint already enforces the cap).
+    if (guestId) {
+      const cap = await this.firstUncompletedGuestOrder(guestId, lesson.courseId);
+      if (cap !== null && lesson.order > cap) {
+        throw new ForbiddenException('LESSON_LOCKED');
+      }
     }
     const [exercises, images] = await Promise.all([
       this.prisma.exercise.findMany({
@@ -98,6 +108,23 @@ export class ExercisesService {
       })),
       images: imageDtos,
     };
+  }
+
+  /**
+   * Same guest boundary as vocabulary.service: order of the first lesson in
+   * the course without a completed GuestProgress row (null = all done).
+   */
+  private async firstUncompletedGuestOrder(guestId: string, courseId: string): Promise<number | null> {
+    const completed = await this.prisma.guestProgress.findMany({
+      where: { guestId, isCompleted: true },
+      select: { lessonId: true },
+    });
+    const firstOpen = await this.prisma.lesson.findFirst({
+      where: { courseId, id: { notIn: completed.map((row) => row.lessonId) } },
+      orderBy: { order: 'asc' },
+      select: { order: true },
+    });
+    return firstOpen ? firstOpen.order : null;
   }
 
   async readImage(imageId: string): Promise<{ data: Buffer; contentType: string }> {

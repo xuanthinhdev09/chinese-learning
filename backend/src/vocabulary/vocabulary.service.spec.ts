@@ -12,6 +12,7 @@ function buildPrismaMock() {
     },
     course: { findFirst: jest.fn().mockResolvedValue(null) },
     vocabulary: { findMany: jest.fn().mockResolvedValue([]) },
+    guestProgress: { findMany: jest.fn().mockResolvedValue([]) },
   };
 }
 
@@ -132,6 +133,52 @@ describe('VocabularyService — sequential lesson locking', () => {
 
     expect(prisma.vocabulary.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { hskLevel: 2 } })
+    );
+  });
+
+  it('applies the sequential lock to guests via GuestProgress', async () => {
+    const prisma = buildPrismaMock();
+    prisma.lesson.findUnique.mockResolvedValue({ id: 'l3', order: 3, courseId: 'c1' });
+    // Guest completed l1 → first open lesson is bài 2 → bài 3 locked
+    prisma.guestProgress.findMany.mockResolvedValue([{ lessonId: 'l1' }]);
+    prisma.lesson.findFirst.mockResolvedValue({ order: 2 });
+    const service = buildService(prisma);
+
+    await expect(service.findByLesson('l3', '', '', 'g1')).rejects.toThrow(ForbiddenException);
+    expect(prisma.vocabulary.findMany).not.toHaveBeenCalled();
+  });
+
+  it('serves the guest frontier lesson and excludes completed ids from the boundary query', async () => {
+    const prisma = buildPrismaMock();
+    prisma.lesson.findUnique.mockResolvedValue({ id: 'l2', order: 2, courseId: 'c1' });
+    prisma.guestProgress.findMany.mockResolvedValue([{ lessonId: 'l1' }]);
+    prisma.lesson.findFirst.mockResolvedValue({ order: 2 });
+    prisma.vocabulary.findMany.mockResolvedValue([{ id: 'v1' }]);
+    const service = buildService(prisma);
+
+    const result = await service.findByLesson('l2', '', '', 'g1');
+
+    expect(result).toEqual([{ id: 'v1' }]);
+    expect(prisma.lesson.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ courseId: 'c1', id: { notIn: ['l1'] } }),
+      })
+    );
+  });
+
+  it('caps hsk-level vocabulary for guests at their unlocked order', async () => {
+    const prisma = buildPrismaMock();
+    prisma.course.findFirst.mockResolvedValue({ id: 'c1' });
+    prisma.guestProgress.findMany.mockResolvedValue([{ lessonId: 'l1' }]);
+    prisma.lesson.findFirst.mockResolvedValue({ order: 2 });
+    const service = buildService(prisma);
+
+    await service.findByHSKLevel(2, '', '', 'g1');
+
+    expect(prisma.vocabulary.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { hskLevel: 2, lesson: { order: { lte: 2 } } },
+      })
     );
   });
 });

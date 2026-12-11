@@ -179,6 +179,7 @@
   },
   "learn": {
     "lessonLabel": "Lesson {{order}}",
+    "lockedNotice": "Lesson {{order}} is still locked — finish the previous lesson first.",
     "stage": {
       "vocab": "Vocabulary",
       "dialogue": "Listening",

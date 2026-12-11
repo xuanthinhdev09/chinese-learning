@@ -1,9 +1,9 @@
 import { apiClient } from '../lib/api-client';
 import { isGuestModeActive } from '../stores/guest-store';
 import {
-  getGuestLessonRecord,
   hasGuestActivityToday,
   isGuestLessonCompleted,
+  mergeGuestLessonRecord,
   saveGuestActivity,
   saveGuestLessonCompleted,
 } from '../lib/guest-progress';
@@ -101,20 +101,31 @@ export async function getCurrentLesson(): Promise<CurrentLesson> {
   const response = await apiClient.get('/daily-session/current-lesson');
   if (!response.ok) throw new Error('Failed to load current lesson');
   const current: CurrentLesson = await response.json();
-  // Server always reports the course's first lesson for guests — advance past
-  // lessons the guest already completed locally in this browser.
   if (!isGuestModeActive() || !current.courseId) return current;
-  const lessons = await lessonsApi.getLessons({ hskLevelId: current.courseId, limit: 100 });
-  const firstOpen = lessons.data.find((l) => !isGuestLessonCompleted(l.id));
-  if (!firstOpen) {
+  if (current.lessonId === null || current.order === null) {
     return { lessonId: null, lessonTitle: null, order: null, courseId: current.courseId };
   }
-  return {
-    lessonId: firstOpen.id,
-    lessonTitle: firstOpen.title,
-    order: firstOpen.order,
-    courseId: current.courseId,
-  };
+
+  // localStorage may hold completions the server never saw (pre-GuestProgress
+  // sessions, failed POSTs). Flush them in order so GuestProgress catches up —
+  // each complete unlocks the next, keeping server and client consistent.
+  const boundary = current.order;
+  const lessons = await lessonsApi.getLessons({ hskLevelId: current.courseId, limit: 100 });
+  const pending = lessons.data
+    .filter((l) => l.order >= boundary && isGuestLessonCompleted(l.id))
+    .sort((a, b) => a.order - b.order);
+  for (const lesson of pending) {
+    try {
+      await apiClient.post('/daily-session/complete', { lessonId: lesson.id });
+    } catch {
+      break; // boundary stops advancing — fall back to the server's frontier
+    }
+  }
+  if (pending.length > 0) {
+    const resynced = await apiClient.get('/daily-session/current-lesson');
+    if (resynced.ok) return resynced.json();
+  }
+  return current;
 }
 
 export async function getDailySession(courseId?: string): Promise<DailySessionPlan> {
@@ -129,8 +140,8 @@ export async function getDailySession(courseId?: string): Promise<DailySessionPl
     return plan;
   }
 
-  // The guest finished the server's first lesson locally — rebuild the plan
-  // around the first not-locally-completed lesson of the same course.
+  // The guest finished the server's frontier lesson locally (server not yet
+  // aware) — rebuild the plan around the next open lesson of the same course.
   const current = await getCurrentLesson();
   if (!current.lessonId || current.lessonId === plan.nextLesson.lessonId) {
     return { ...plan, nextLesson: null };
@@ -197,20 +208,15 @@ export async function completeActivity(
 }
 
 export async function getLessonStatus(lessonId: string): Promise<LessonProgress> {
-  // Guest lesson flags live in localStorage — skip the (always-empty) server row.
-  if (isGuestModeActive()) {
-    const record = getGuestLessonRecord(lessonId);
-    return {
-      lessonId,
-      vocabCompletedAt: record?.vocabCompletedAt ?? null,
-      dialogueCompletedAt: record?.dialogueCompletedAt ?? null,
-      exercisesCompletedAt: record?.exercisesCompletedAt ?? null,
-      isCompleted: record?.isCompleted ?? false,
-    };
-  }
   const response = await apiClient.get(
     `/daily-session/lesson-status?lessonId=${encodeURIComponent(lessonId)}`
   );
   if (!response.ok) throw new Error('Failed to load lesson status');
-  return response.json();
+  const progress: LessonProgress = await response.json();
+  // Guests: server GuestProgress is the truth — merge into localStorage so
+  // flags survive refresh and roadmap locks stay consistent.
+  if (isGuestModeActive()) {
+    return { lessonId, ...mergeGuestLessonRecord(lessonId, progress) };
+  }
+  return progress;
 }

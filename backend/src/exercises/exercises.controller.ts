@@ -18,6 +18,7 @@ import { Response } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { ExercisesService } from './exercises.service';
+import { CurrentUser, CurrentUserData } from '../auth/decorators/current-user.decorator';
 
 /**
  * Class-level @SkipThrottle keeps media reads unlimited (a lesson page loads
@@ -34,8 +35,11 @@ export class ExercisesController {
 
   @HttpCode(HttpStatus.OK)
   @Get('lesson/:lessonId')
-  async getLessonExercises(@Param('lessonId') lessonId: string) {
-    return this.exercisesService.getLessonExercises(lessonId);
+  async getLessonExercises(
+    @Param('lessonId') lessonId: string,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.exercisesService.getLessonExercises(lessonId, user.guestId);
   }
 
   @Get('images/:imageId/file')

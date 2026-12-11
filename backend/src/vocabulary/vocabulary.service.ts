@@ -46,7 +46,24 @@ export class VocabularyService {
     return firstOpen ? firstOpen.order : null;
   }
 
-  async findByLesson(lessonId: string, userId: string, email: string, isGuest = false) {
+  /**
+   * Same boundary for guest sessions, keyed on GuestProgress (no relations —
+   * completed lessonIds are excluded by id list).
+   */
+  private async firstUncompletedGuestOrder(guestId: string, courseId: string): Promise<number | null> {
+    const completed = await this.prisma.guestProgress.findMany({
+      where: { guestId, isCompleted: true },
+      select: { lessonId: true },
+    });
+    const firstOpen = await this.prisma.lesson.findFirst({
+      where: { courseId, id: { notIn: completed.map((row) => row.lessonId) } },
+      orderBy: { order: 'asc' },
+      select: { order: true },
+    });
+    return firstOpen ? firstOpen.order : null;
+  }
+
+  async findByLesson(lessonId: string, userId: string, email: string, guestId?: string) {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id: lessonId },
       select: { id: true, order: true, courseId: true },
@@ -55,8 +72,10 @@ export class VocabularyService {
 
     // Chặn tuần tự phía server — UI khóa chip chỉ là hiển thị, nội dung phải chặn tại đây.
     // Admin (theo ADMIN_EMAILS) được truy cập mọi bài, bỏ qua lock.
-    // Guest không có tiến độ phía server → không có gì để chặn.
-    const cap = isGuest ? null : await this.firstUncompletedOrder(userId, lesson.courseId);
+    // Guest cũng bị chặn theo GuestProgress phía server (unlock tuần tự).
+    const cap = guestId
+      ? await this.firstUncompletedGuestOrder(guestId, lesson.courseId)
+      : await this.firstUncompletedOrder(userId, lesson.courseId);
     if (!isAdminEmail(email) && cap !== null && lesson.order > cap) {
       throw new ForbiddenException('Lesson is locked — complete previous lessons first');
     }
@@ -73,12 +92,16 @@ export class VocabularyService {
    * Phạm vi "tất cả từ" luôn bị chặn theo tiến độ của user (order <= bài đang học) —
    * cap tính server-side, không tin tham số gửi lên từ client. Admin thấy tất cả.
    */
-  async findByHSKLevel(hskLevel: number, userId: string, email: string, isGuest = false) {
+  async findByHSKLevel(hskLevel: number, userId: string, email: string, guestId?: string) {
     const course = await this.prisma.course.findFirst({
       where: { level: hskLevel },
       select: { id: true },
     });
-    const cap = course && !isGuest ? await this.firstUncompletedOrder(userId, course.id) : null;
+    const cap = !course
+      ? null
+      : guestId
+        ? await this.firstUncompletedGuestOrder(guestId, course.id)
+        : await this.firstUncompletedOrder(userId, course.id);
 
     const vocabularies = await this.prisma.vocabulary.findMany({
       where: {

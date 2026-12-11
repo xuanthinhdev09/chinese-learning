@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Conversation, Lesson } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { SpacedRepetitionService } from '../spaced-repetition/spaced-repetition.service';
@@ -283,22 +283,19 @@ export class DailySessionService {
 
 
   /**
-   * Guest entry point: no stored progress — always the first lesson of the
-   * guest course (HSK 1) with every spaced-repetition queue empty.
+   * Guest entry point: the first uncompleted lesson of the guest course
+   * (HSK 1) per server-side GuestProgress — same sequential unlock rule as
+   * users, with every spaced-repetition queue empty.
    */
-  async getGuestDailySession(courseId?: string): Promise<DailySessionResponseDto> {
+  async getGuestDailySession(guestId: string, courseId?: string): Promise<DailySessionResponseDto> {
     const activeCourseId = courseId ?? (await this.resolveGuestCourseId());
-    const firstLesson = activeCourseId
-      ? await this.prisma.lesson.findFirst({
-          where: { courseId: activeCourseId },
-          orderBy: { order: 'asc' },
-          include: { conversations: { orderBy: [{ dialogueOrder: 'asc' }, { order: 'asc' }] } },
-        })
+    const nextLesson = activeCourseId
+      ? await this.findGuestNextLesson(guestId, activeCourseId)
       : null;
 
     return {
       dueDialogues: [],
-      nextLesson: firstLesson ? await this.toNextLessonDto(firstLesson) : null,
+      nextLesson: nextLesson ? await this.toNextLessonDto(nextLesson) : null,
       dueVocabulary: [],
       dueVocabularyTotal: 0,
       streak: 0,
@@ -307,10 +304,10 @@ export class DailySessionService {
   }
 
   /**
-   * Guest current-lesson lookup: the first lesson of the guest course. Any
-   * advancement past it is client-side — guest progress never reaches the DB.
+   * Guest current-lesson lookup: the first lesson of the guest course
+   * lacking a completed GuestProgress row (sequential unlock boundary).
    */
-  async getGuestCurrentLesson(courseId?: string): Promise<CurrentLessonDto> {
+  async getGuestCurrentLesson(guestId: string, courseId?: string): Promise<CurrentLessonDto> {
     const empty: CurrentLessonDto = {
       lessonId: null,
       lessonTitle: null,
@@ -324,7 +321,7 @@ export class DailySessionService {
     }
 
     const lesson = await this.prisma.lesson.findFirst({
-      where: { courseId: activeCourseId },
+      where: await this.firstOpenGuestLessonWhere(guestId, activeCourseId),
       orderBy: { order: 'asc' },
       select: { id: true, title: true, order: true, courseId: true },
     });
@@ -341,16 +338,19 @@ export class DailySessionService {
   }
 
   /**
-   * Guest dialogue review: validates the lesson and returns the shape the
-   * client expects, but writes nothing — guest progress is browser-scoped.
+   * Guest dialogue review: validates the lesson and its sequential-unlock
+   * boundary, then returns the shape the client expects — guests have no
+   * spaced-repetition schedule (stage is echoed, never persisted).
    */
   async recordGuestDialogueReview(
+    guestId: string,
     dto: RecordDialogueReviewDto
   ): Promise<DialogueReviewResultDto> {
     const lesson = await this.prisma.lesson.findUnique({ where: { id: dto.lessonId } });
     if (!lesson) {
       throw new NotFoundException('Lesson not found');
     }
+    await this.assertGuestLessonUnlocked(guestId, lesson);
 
     const stage = dto.passed ? 1 : 0;
     return {
@@ -361,49 +361,145 @@ export class DailySessionService {
     };
   }
 
-  /** Guest session completion: acknowledge without persisting anything. */
-  async completeGuestSession(dto: CompleteSessionDto): Promise<CompleteSessionResultDto> {
+  /**
+   * Guest session completion: persists isCompleted on GuestProgress so the
+   * next lesson unlocks (and survives browser resets for this guestId).
+   */
+  async completeGuestSession(guestId: string, dto: CompleteSessionDto): Promise<CompleteSessionResultDto> {
     const lesson = await this.prisma.lesson.findUnique({ where: { id: dto.lessonId } });
     if (!lesson) {
       throw new NotFoundException('Lesson not found');
     }
+    await this.assertGuestLessonUnlocked(guestId, lesson);
+
+    const now = new Date();
+    await this.prisma.guestProgress.upsert({
+      where: { guestId_lessonId: { guestId, lessonId: lesson.id } },
+      create: { guestId, lessonId: lesson.id, isCompleted: true, completedAt: now },
+      update: { isCompleted: true, completedAt: now },
+    });
 
     return {
       lessonId: lesson.id,
       isCompleted: true,
-      completedAt: new Date().toISOString(),
+      completedAt: now.toISOString(),
       streak: 0,
     };
   }
 
   /**
-   * Guest activity completion: echoes the completed flag so the client can
-   * merge it into its own localStorage copy (the source of truth for guests).
+   * Guest activity completion: sticky flag on GuestProgress — mirrors the
+   * user flow; isCompleted derives true once all three flags are set.
    */
-  async completeGuestActivity(dto: CompleteActivityDto): Promise<LessonProgressDto> {
+  async completeGuestActivity(guestId: string, dto: CompleteActivityDto): Promise<LessonProgressDto> {
     const lesson = await this.prisma.lesson.findUnique({ where: { id: dto.lessonId } });
     if (!lesson) {
       throw new NotFoundException('Lesson not found');
     }
+    await this.assertGuestLessonUnlocked(guestId, lesson);
 
-    const now = new Date().toISOString();
+    const now = new Date();
+    const field = ACTIVITY_FIELD[dto.activity];
+
+    await this.prisma.guestProgress.upsert({
+      where: { guestId_lessonId: { guestId, lessonId: lesson.id } },
+      create: { guestId, lessonId: lesson.id, [field]: now },
+      update: { [field]: now },
+    });
+
+    const progress = await this.prisma.guestProgress.findUnique({
+      where: { guestId_lessonId: { guestId, lessonId: lesson.id } },
+    });
+
+    const allDone =
+      progress?.vocabCompletedAt != null &&
+      progress?.dialogueCompletedAt != null &&
+      progress?.exercisesCompletedAt != null;
+
+    if (allDone && progress && !progress.isCompleted) {
+      await this.prisma.guestProgress.update({
+        where: { guestId_lessonId: { guestId, lessonId: lesson.id } },
+        data: { isCompleted: true, completedAt: now },
+      });
+    }
+
     return {
       lessonId: lesson.id,
-      vocabCompletedAt: dto.activity === 'vocab' ? now : null,
-      dialogueCompletedAt: dto.activity === 'dialogue' ? now : null,
-      exercisesCompletedAt: dto.activity === 'exercises' ? now : null,
-      isCompleted: false,
+      vocabCompletedAt: progress?.vocabCompletedAt?.toISOString() ?? null,
+      dialogueCompletedAt: progress?.dialogueCompletedAt?.toISOString() ?? null,
+      exercisesCompletedAt: progress?.exercisesCompletedAt?.toISOString() ?? null,
+      // Sessions completed via completeGuestSession keep isCompleted=true with null flags
+      isCompleted: allDone || (progress?.isCompleted ?? false),
     };
   }
 
-  /** Guests have no server-side progress — always the empty flag set. */
-  async getGuestLessonStatus(lessonId: string): Promise<LessonProgressDto> {
+  /**
+   * Read the 3 per-activity flags for a guest's lesson (wizard restores
+   * stage checkmarks from GuestProgress after refresh).
+   */
+  async getGuestLessonStatus(guestId: string, lessonId: string): Promise<LessonProgressDto> {
+    const progress = await this.prisma.guestProgress.findUnique({
+      where: { guestId_lessonId: { guestId, lessonId } },
+    });
+
     return {
       lessonId,
-      vocabCompletedAt: null,
-      dialogueCompletedAt: null,
-      exercisesCompletedAt: null,
-      isCompleted: false,
+      vocabCompletedAt: progress?.vocabCompletedAt?.toISOString() ?? null,
+      dialogueCompletedAt: progress?.dialogueCompletedAt?.toISOString() ?? null,
+      exercisesCompletedAt: progress?.exercisesCompletedAt?.toISOString() ?? null,
+      isCompleted: progress?.isCompleted ?? false,
+    };
+  }
+
+  /**
+   * Sequential access rule for guests: a lesson is reachable when its order
+   * is at or below the first uncompleted lesson's order in its course
+   * (i.e. it is done, or it is the current frontier lesson).
+   */
+  private async assertGuestLessonUnlocked(
+    guestId: string,
+    lesson: { order: number; courseId: string }
+  ): Promise<void> {
+    const cap = await this.firstOpenGuestOrder(guestId, lesson.courseId);
+    if (cap !== null && lesson.order > cap) {
+      throw new ForbiddenException('Lesson is locked — complete previous lessons first');
+    }
+  }
+
+  /** Order of the guest's first uncompleted lesson in the course; null = all done */
+  private async firstOpenGuestOrder(guestId: string, courseId: string): Promise<number | null> {
+    const firstOpen = await this.prisma.lesson.findFirst({
+      where: await this.firstOpenGuestLessonWhere(guestId, courseId),
+      orderBy: { order: 'asc' },
+      select: { order: true },
+    });
+    return firstOpen?.order ?? null;
+  }
+
+  private async findGuestNextLesson(
+    guestId: string,
+    courseId: string
+  ): Promise<(Lesson & { conversations: Conversation[] }) | null> {
+    return this.prisma.lesson.findFirst({
+      where: await this.firstOpenGuestLessonWhere(guestId, courseId),
+      orderBy: { order: 'asc' },
+      include: { conversations: { orderBy: [{ dialogueOrder: 'asc' }, { order: 'asc' }] } },
+    });
+  }
+
+  /**
+   * Shared where-clause: lessons of the course lacking a completed
+   * GuestProgress row for this guestId (GuestProgress carries no FK — the
+   * exclusion runs on the opaque lessonId list).
+   */
+  private async firstOpenGuestLessonWhere(guestId: string, courseId: string) {
+    const completed = await this.prisma.guestProgress.findMany({
+      where: { guestId, isCompleted: true },
+      select: { lessonId: true },
+    });
+    return {
+      courseId,
+      id: { notIn: completed.map((row) => row.lessonId) },
     };
   }
 

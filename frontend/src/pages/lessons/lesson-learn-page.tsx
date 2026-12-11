@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { lessonsApi } from '../../api/lessons-api';
@@ -14,7 +14,8 @@ import {
   reviewDialogue,
 } from '../../api/daily-session';
 import { useResolveLessonId } from '../../hooks/use-resolve-lesson-id';
-import { CURRENT_LESSON_QUERY_KEY, DAILY_SESSION_QUERY_KEY } from '../../hooks/use-daily-session';
+import { CURRENT_LESSON_QUERY_KEY, DAILY_SESSION_QUERY_KEY, useCurrentLesson } from '../../hooks/use-daily-session';
+import { useAuthStore } from '../../stores/auth-store';
 import { StageDefinition, StageStepper } from '../../components/lessons/stage-stepper';
 import { DialogueReader } from '../../components/today/dialogue-reader';
 import { PracticeItem } from '../../components/today/practice-runner';
@@ -34,9 +35,13 @@ const STAGES: StageDefinition[] = [
 export default function LessonLearnPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const { lessonId: lessonIdParam } = useParams<{ lessonId: string }>();
   const { lessonId, isResolving } = useResolveLessonId(lessonIdParam);
+  const isAdmin = useAuthStore((s) => s.user?.isAdmin);
+  const currentLessonQuery = useCurrentLesson();
+  const [dismissedNotice, setDismissedNotice] = useState(false);
 
   const [done, setDone] = useState({ vocab: false, dialogue: false, exercises: false });
   const [stage, setStage] = useState(0);
@@ -58,6 +63,26 @@ export default function LessonLearnPage() {
     queryFn: () => vocabularyApi.getByLesson(lessonId!),
     enabled: !!lessonId,
   });
+
+  // Sequential unlock guard (users + guests): a lesson beyond the current
+  // frontier is unreachable — bounce back to the frontier lesson. Admins and
+  // lessons from a different course than the active one are exempt.
+  const locked =
+    !isAdmin &&
+    !!lessonQuery.data &&
+    !!currentLessonQuery.data &&
+    currentLessonQuery.data.courseId === lessonQuery.data.hskLevel?.id &&
+    currentLessonQuery.data.order !== null &&
+    lessonQuery.data.order > currentLessonQuery.data.order;
+
+  useEffect(() => {
+    if (!locked) return;
+    const target = currentLessonQuery.data?.lessonId;
+    navigate(target ? `/learn/${target}` : '/dashboard', {
+      replace: true,
+      state: { lockedFromOrder: lessonQuery.data?.order },
+    });
+  }, [locked, currentLessonQuery.data, lessonQuery.data, navigate]);
 
   useEffect(() => {
     if (!statusQuery.data) return;
@@ -138,7 +163,7 @@ export default function LessonLearnPage() {
     [vocabQuery.data],
   );
 
-  if (isResolving || statusQuery.isLoading || lessonQuery.isLoading) {
+  if (isResolving || statusQuery.isLoading || lessonQuery.isLoading || currentLessonQuery.isLoading || locked) {
     return (
       <div className="mx-auto max-w-3xl space-y-4">
         {[...Array(3)].map((_, i) => (
@@ -187,8 +212,26 @@ export default function LessonLearnPage() {
     return <ExercisesStage lessonId={lessonId!} onComplete={() => markDone('exercises')} />;
   };
 
+  const lockedFromOrder = (location.state as { lockedFromOrder?: number } | null)
+    ?.lockedFromOrder;
+
   return (
     <div className="space-y-6 animate-fade-in">
+      {!!lockedFromOrder && !dismissedNotice && (
+        <div className="mx-auto max-w-3xl flex items-center justify-between gap-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3">
+          <p className="text-sm font-medium text-amber-800">
+            {t('learn.lockedNotice', { order: lockedFromOrder })}
+          </p>
+          <button
+            type="button"
+            onClick={() => setDismissedNotice(true)}
+            className="text-amber-700 font-bold"
+            aria-label={t('vocabulary.study.dismiss')}
+          >
+            ✕
+          </button>
+        </div>
+      )}
       <header className="mx-auto max-w-3xl space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="chinese-text text-xl sm:text-2xl font-extrabold text-foreground">

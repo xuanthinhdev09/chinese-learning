@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { DailySessionService } from './daily-session.service';
 import { SpacedRepetitionService } from '../spaced-repetition/spaced-repetition.service';
 
@@ -25,6 +25,14 @@ function buildPrismaMock() {
     userProgress: {
       upsert: jest.fn().mockResolvedValue({ isCompleted: true, completedAt: new Date() }),
       findUnique: jest.fn().mockResolvedValue(null),
+      update: jest.fn().mockResolvedValue({ isCompleted: true, completedAt: new Date() }),
+    },
+    guestProgress: {
+      findMany: jest.fn().mockResolvedValue([]),
+      findUnique: jest.fn().mockResolvedValue(null),
+      upsert: jest.fn().mockImplementation(({ where, create, update }) =>
+        Promise.resolve({ id: 'gp-1', guestId: 'g1', lessonId: where.guestId_lessonId.lessonId, ...update })
+      ),
       update: jest.fn().mockResolvedValue({ isCompleted: true, completedAt: new Date() }),
     },
   };
@@ -340,7 +348,7 @@ describe('DailySessionService — per-activity completion', () => {
 });
 
 describe('DailySessionService — guest mode', () => {
-  it('returns the first HSK1 lesson with empty queues for guests', async () => {
+  it('returns the first open HSK1 lesson with empty queues for guests', async () => {
     const prisma = buildPrismaMock();
     prisma.course.findFirst.mockResolvedValue({ id: 'c-hsk1' });
     prisma.lesson.findFirst.mockResolvedValue({
@@ -353,7 +361,7 @@ describe('DailySessionService — guest mode', () => {
     });
     const { service } = buildService(prisma);
 
-    const plan = await service.getGuestDailySession();
+    const plan = await service.getGuestDailySession('g1');
 
     expect(plan.nextLesson?.lessonId).toBe('l1');
     expect(plan.dueDialogues).toEqual([]);
@@ -368,14 +376,36 @@ describe('DailySessionService — guest mode', () => {
     prisma.course.findFirst.mockResolvedValue({ id: 'c-hsk1' });
     const { service } = buildService(prisma);
 
-    await service.getGuestDailySession();
+    await service.getGuestDailySession('g1');
 
     expect(prisma.course.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({ where: { type: 'HSK', level: 1 } })
     );
   });
 
-  it('getGuestCurrentLesson returns the first lesson of the guest course', async () => {
+  it('skips lessons the guest already completed when resolving the next lesson', async () => {
+    const prisma = buildPrismaMock();
+    prisma.course.findFirst.mockResolvedValue({ id: 'c-hsk1' });
+    prisma.guestProgress.findMany.mockResolvedValue([{ lessonId: 'l1' }]);
+    prisma.lesson.findFirst.mockResolvedValue({
+      id: 'l2',
+      title: 'Bài 2',
+      order: 2,
+      conversations: [],
+    });
+    const { service } = buildService(prisma);
+
+    const plan = await service.getGuestDailySession('g1');
+
+    expect(plan.nextLesson?.lessonId).toBe('l2');
+    expect(prisma.lesson.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ courseId: 'c-hsk1', id: { notIn: ['l1'] } }),
+      })
+    );
+  });
+
+  it('getGuestCurrentLesson returns the first open lesson of the guest course', async () => {
     const prisma = buildPrismaMock();
     prisma.course.findFirst.mockResolvedValue({ id: 'c-hsk1' });
     prisma.lesson.findFirst.mockResolvedValue({
@@ -386,17 +416,19 @@ describe('DailySessionService — guest mode', () => {
     });
     const { service } = buildService(prisma);
 
-    const result = await service.getGuestCurrentLesson();
+    const result = await service.getGuestCurrentLesson('g1');
 
     expect(result).toEqual({ lessonId: 'l1', lessonTitle: 'Bài 1', order: 1, courseId: 'c-hsk1' });
     expect(prisma.userProgress.findUnique).not.toHaveBeenCalled();
   });
 
-  it('echoes a mock review result without writing to the DB', async () => {
+  it('echoes a review result for an unlocked lesson without SRS writes', async () => {
     const prisma = buildPrismaMock();
+    prisma.lesson.findUnique.mockResolvedValue({ id: 'l1', order: 1, courseId: 'c1' });
+    prisma.lesson.findFirst.mockResolvedValue({ order: 1 });
     const { service } = buildService(prisma);
 
-    const result = await service.recordGuestDialogueReview({ lessonId: 'l1', passed: true });
+    const result = await service.recordGuestDialogueReview('g1', { lessonId: 'l1', passed: true });
 
     expect(result.lessonId).toBe('l1');
     expect(result.stage).toBe(1);
@@ -404,27 +436,77 @@ describe('DailySessionService — guest mode', () => {
     expect(prisma.userDialogueProgress.upsert).not.toHaveBeenCalled();
   });
 
-  it('acknowledges guest session completion without persisting progress', async () => {
+  it('persists guest session completion on GuestProgress', async () => {
     const prisma = buildPrismaMock();
+    prisma.lesson.findUnique.mockResolvedValue({ id: 'l1', order: 1, courseId: 'c1' });
+    prisma.lesson.findFirst.mockResolvedValue({ order: 1 });
     const { service } = buildService(prisma);
 
-    const result = await service.completeGuestSession({ lessonId: 'l1' });
+    const result = await service.completeGuestSession('g1', { lessonId: 'l1' });
 
     expect(result.isCompleted).toBe(true);
     expect(result.streak).toBe(0);
+    expect(prisma.guestProgress.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { guestId_lessonId: { guestId: 'g1', lessonId: 'l1' } },
+        create: expect.objectContaining({ guestId: 'g1', isCompleted: true }),
+      })
+    );
     expect(prisma.userProgress.upsert).not.toHaveBeenCalled();
   });
 
-  it('echoes only the completed guest activity flag', async () => {
+  it('records guest activity flags and derives isCompleted once all three are set', async () => {
     const prisma = buildPrismaMock();
+    const D = new Date('2026-12-11T10:00:00Z');
+    prisma.lesson.findUnique.mockResolvedValue({ id: 'l1', order: 1, courseId: 'c1' });
+    prisma.lesson.findFirst.mockResolvedValue({ order: 1 });
+    prisma.guestProgress.findUnique.mockResolvedValue({
+      isCompleted: false,
+      vocabCompletedAt: D,
+      dialogueCompletedAt: D,
+      exercisesCompletedAt: D,
+    });
     const { service } = buildService(prisma);
 
-    const result = await service.completeGuestActivity({ lessonId: 'l1', activity: 'vocab' });
+    const result = await service.completeGuestActivity('g1', { lessonId: 'l1', activity: 'exercises' });
 
-    expect(result.vocabCompletedAt).not.toBeNull();
-    expect(result.dialogueCompletedAt).toBeNull();
-    expect(result.isCompleted).toBe(false);
-    expect(prisma.userProgress.upsert).not.toHaveBeenCalled();
+    expect(result.isCompleted).toBe(true);
+    expect(prisma.guestProgress.upsert).toHaveBeenCalled();
+    expect(prisma.guestProgress.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ isCompleted: true }) })
+    );
+  });
+
+  it('getGuestLessonStatus reads the GuestProgress row', async () => {
+    const prisma = buildPrismaMock();
+    const D = new Date('2026-12-11T10:00:00Z');
+    prisma.guestProgress.findUnique.mockResolvedValue({
+      isCompleted: false,
+      vocabCompletedAt: D,
+      dialogueCompletedAt: null,
+      exercisesCompletedAt: null,
+    });
+    const { service } = buildService(prisma);
+
+    const status = await service.getGuestLessonStatus('g1', 'l1');
+
+    expect(status.vocabCompletedAt).not.toBeNull();
+    expect(status.dialogueCompletedAt).toBeNull();
+    expect(status.isCompleted).toBe(false);
+  });
+
+  it('rejects completing a locked guest lesson (beyond the unlock boundary)', async () => {
+    const prisma = buildPrismaMock();
+    prisma.lesson.findUnique.mockResolvedValue({ id: 'l3', order: 3, courseId: 'c1' });
+    // Guest's first open lesson is bài 2 → bài 3 is locked
+    prisma.lesson.findFirst.mockResolvedValue({ order: 2 });
+
+    const { service } = buildService(prisma);
+
+    await expect(
+      service.completeGuestSession('g1', { lessonId: 'l3' })
+    ).rejects.toThrow(ForbiddenException);
+    expect(prisma.guestProgress.upsert).not.toHaveBeenCalled();
   });
 
   it('throws NotFound for a guest review on a missing lesson', async () => {
@@ -433,7 +515,7 @@ describe('DailySessionService — guest mode', () => {
     const { service } = buildService(prisma);
 
     await expect(
-      service.recordGuestDialogueReview({ lessonId: 'ghost', passed: true })
+      service.recordGuestDialogueReview('g1', { lessonId: 'ghost', passed: true })
     ).rejects.toThrow(NotFoundException);
   });
 });

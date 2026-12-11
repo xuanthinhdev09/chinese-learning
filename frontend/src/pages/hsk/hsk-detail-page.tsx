@@ -5,7 +5,6 @@ import { hskApi } from '../../api/hsk-api';
 import { useResolveHskLevelId } from '../../hooks/use-resolve-hsk-level-id';
 import { useCurrentLesson } from '../../hooks/use-daily-session';
 import { useAuthStore } from '../../stores/auth-store';
-import { useGuestStore } from '../../stores/guest-store';
 import LessonCard, { LessonVisualState } from '../../components/lessons/lesson-card';
 import { Progress } from '../../components/ui';
 
@@ -16,8 +15,6 @@ export default function HskDetailPage() {
   const { levelId, isResolving } = useResolveHskLevelId(id);
 
   const isAdmin = useAuthStore((s) => s.user?.isAdmin);
-  // Guests have no server-side progress, so the roadmap never locks them out.
-  const isGuest = useGuestStore((s) => s.isGuest);
   const { data: currentLesson } = useCurrentLesson();
 
   const { data: hskLevel, isLoading, error } = useQuery({
@@ -62,7 +59,7 @@ export default function HskDetailPage() {
     if (isSameCourse && currentOrder !== null) {
       if (order < currentOrder) return 'completed';
       if (order === currentOrder) return 'current';
-      return isAdmin || isGuest ? 'unlocked' : 'locked';
+      return isAdmin ? 'unlocked' : 'locked';
     }
     if (isSameCourse && currentLesson?.lessonId === null) {
       return 'completed';

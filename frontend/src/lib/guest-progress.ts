@@ -95,6 +95,38 @@ export function saveGuestLessonCompleted(
   writeMap(map);
 }
 
+/**
+ * Merge a server LessonProgress row into the local record — flags OR-combine
+ * (either side may hold completions the other lacks: offline writes, cleared
+ * storage). Server-side GuestProgress is the persistent source of truth;
+ * localStorage stays a cache so roadmap locks read synchronously.
+ */
+export function mergeGuestLessonRecord(
+  lessonId: string,
+  remote: {
+    vocabCompletedAt: string | null;
+    dialogueCompletedAt: string | null;
+    exercisesCompletedAt: string | null;
+    isCompleted: boolean;
+  }
+): GuestLessonRecord {
+  const map = readMap();
+  const existing = map[lessonId];
+  const record: GuestLessonRecord = {
+    vocabCompletedAt: existing?.vocabCompletedAt ?? remote.vocabCompletedAt,
+    dialogueCompletedAt: existing?.dialogueCompletedAt ?? remote.dialogueCompletedAt,
+    exercisesCompletedAt: existing?.exercisesCompletedAt ?? remote.exercisesCompletedAt,
+    isCompleted: (existing?.isCompleted ?? false) || remote.isCompleted,
+    completedAt: existing?.completedAt ?? null,
+  };
+  if (record.isCompleted) {
+    record.completedAt ??= new Date().toISOString();
+  }
+  map[lessonId] = record;
+  writeMap(map);
+  return record;
+}
+
 /** Any guest completion timestamped today → mirrors `completedToday`. */
 export function hasGuestActivityToday(): boolean {
   const today = new Date().toDateString();
