@@ -12,7 +12,7 @@ import { MoonGateBackdrop } from '../../components/common/study-decor';
 export default function LoginPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { login } = useAuthStore();
+  const { login, logout } = useAuthStore();
   const { enterGuestMode } = useGuestStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,6 +32,16 @@ export default function LoginPage() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleGuestMode = async () => {
+    try {
+      await logout();
+    } catch {
+      // Still enter guest mode even if the logout request fails.
+    }
+    enterGuestMode();
+    navigate('/learn');
   };
 
   return (
@@ -120,10 +130,7 @@ export default function LoginPage() {
             size="lg"
             fullWidth
             className="mb-4"
-            onClick={() => {
-              enterGuestMode();
-              navigate('/learn');
-            }}
+            onClick={handleGuestMode}
           >
             {t('auth.continueAsGuest')}
           </Button>
