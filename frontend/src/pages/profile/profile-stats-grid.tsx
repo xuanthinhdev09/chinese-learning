@@ -20,7 +20,7 @@ export function ProfileStatsGrid() {
       emoji: '📖',
       label: t('profile.stats.lessonsCompleted'),
       value: stats?.lessonsCompleted,
-      color: 'text-emerald-800',
+      color: 'text-accent-hover dark:text-accent',
       bg: 'bg-accent-light/60 border-accent/20',
     },
     {
@@ -34,7 +34,7 @@ export function ProfileStatsGrid() {
       emoji: '📅',
       label: t('profile.stats.activeDays'),
       value: stats?.activeDays,
-      color: 'text-amber-800',
+      color: 'text-energy-dark',
       bg: 'bg-warning-light/60 border-warning/20',
     },
   ];

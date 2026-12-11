@@ -148,7 +148,7 @@ export default function LessonExercisesPage() {
     return (
       <div className="mx-auto max-w-3xl space-y-4">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-40 animate-pulse rounded-2xl bg-gray-100" />
+          <div key={i} className="h-40 animate-pulse rounded-2xl bg-background-alt" />
         ))}
       </div>
     );
@@ -157,8 +157,8 @@ export default function LessonExercisesPage() {
   if (error || !data) {
     return (
       <div className="mx-auto max-w-3xl">
-        <div className="rounded-xl bg-red-50 border border-red-200 p-8 text-center">
-          <p className="text-red-700">{t('exercises.loadError')}</p>
+        <div className="rounded-xl bg-destructive-light border border-destructive/40 p-8 text-center">
+          <p className="text-destructive">{t('exercises.loadError')}</p>
         </div>
       </div>
     );
@@ -174,19 +174,19 @@ export default function LessonExercisesPage() {
           <header>
             <Link
               to={`/lessons/${data.lesson.order}`}
-              className="text-sm text-blue-600 hover:underline"
+              className="text-sm text-primary-dark hover:underline"
             >
               ← {data.lesson.title}
             </Link>
-            <h1 className="chinese-text mt-1 text-2xl font-bold text-gray-900">
+            <h1 className="chinese-text mt-1 text-2xl font-bold text-foreground">
               {t('exercises.title', { lesson: data.lesson.order })} · {data.lesson.title}
             </h1>
             {pendingUploads > 0 && (
-              <div className="mt-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2">
-                <p className="text-xs text-amber-800">
+              <div className="mt-2 rounded-xl bg-warning-light border border-warning/35 px-3 py-2">
+                <p className="text-xs text-energy-dark">
                   {t('exercises.pendingUploads', { count: pendingUploads })}
                 </p>
-                <p className="mt-0.5 text-xs text-amber-700">
+                <p className="mt-0.5 text-xs text-energy-dark">
                   {t('exercises.pasteBanner')}
                 </p>
               </div>
@@ -195,13 +195,13 @@ export default function LessonExercisesPage() {
 
           {grouped.map(({ section, groups }) => (
             <section key={section} className="space-y-3">
-              <h2 className="chinese-text text-lg font-semibold text-gray-800">{section}</h2>
+              <h2 className="chinese-text text-lg font-semibold text-foreground">{section}</h2>
               {groups.map((group) =>
                 group.audio && group.exercises.length > 1 ? (
                   // shared-track group: one border, one player for the whole run
                   <div
                     key={group.exercises[0].id}
-                    className="space-y-3 rounded-2xl border-2 border-blue-200 bg-blue-50/40 p-3"
+                    className="space-y-3 rounded-2xl border-2 border-primary/30 bg-primary-light/40 p-3"
                   >
                     <ExerciseAudioPlayer filename={group.audio} />
                     {group.exercises.map((ex) => renderCard(ex, true, true))}

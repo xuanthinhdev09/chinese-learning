@@ -86,16 +86,16 @@ export function ExerciseAudioPlayer({ filename }: { filename: string }) {
   }, [active, setInlineVisible]);
 
   if (active && player.failed) {
-    return <p className="text-sm text-red-600">{t('exercises.audioMissing', { file: filename })}</p>;
+    return <p className="text-sm text-destructive">{t('exercises.audioMissing', { file: filename })}</p>;
   }
 
   return (
     <div ref={ref}>
-      <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2">
+      <div className="flex items-center gap-2 rounded-xl border border-border bg-background-alt p-2">
         <PlayPauseButton filename={filename} />
         <div className="min-w-0 flex-1">
           <ProgressSlider filename={filename} />
-          <div className="flex justify-between text-[10px] tabular-nums text-gray-500">
+          <div className="flex justify-between text-[10px] tabular-nums text-muted">
             <span>{active ? fmt(player.currentTime) : '0:00'}</span>
             <span>{active && player.duration ? fmt(player.duration) : '--:--'}</span>
           </div>
@@ -112,15 +112,15 @@ export function StickyAudioBar() {
   if (!current || player.inlineVisible) return null;
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] backdrop-blur"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div className="mx-auto flex max-w-3xl items-center gap-3 px-3 py-2">
         <PlayPauseButton filename={current} size="lg" />
         <div className="min-w-0 flex-1">
           <div className="mb-0.5 flex items-baseline justify-between gap-2">
-            <span className="truncate text-xs font-medium text-gray-700">{current}</span>
-            <span className="shrink-0 text-[10px] tabular-nums text-gray-500">
+            <span className="truncate text-xs font-medium text-muted">{current}</span>
+            <span className="shrink-0 text-[10px] tabular-nums text-muted">
               {fmt(player.currentTime)} / {player.duration ? fmt(player.duration) : '--:--'}
             </span>
           </div>
@@ -130,7 +130,7 @@ export function StickyAudioBar() {
           type="button"
           aria-label="Close player"
           onClick={player.close}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted/70 hover:bg-background-alt hover:text-foreground"
         >
           <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
             <path d="M6.3 6.3a1 1 0 0 1 1.4 0L10 8.6l2.3-2.3a1 1 0 1 1 1.4 1.4L11.4 10l2.3 2.3a1 1 0 0 1-1.4 1.4L10 11.4l-2.3 2.3a1 1 0 0 1-1.4-1.4L8.6 10 6.3 7.7a1 1 0 0 1 0-1.4z" />

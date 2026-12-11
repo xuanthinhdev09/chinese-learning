@@ -33,7 +33,7 @@ export function GroupSelect({ groups, activeIndex, onSelect }: GroupSelectProps)
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-white dark:bg-gray-800 text-sm text-foreground transition-colors"
+        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-surface text-sm text-foreground transition-colors"
       >
         <span className="whitespace-nowrap">
           {t('today.group.progress', { current: activeIndex + 1, total: groups.length })}
@@ -43,7 +43,7 @@ export function GroupSelect({ groups, activeIndex, onSelect }: GroupSelectProps)
 
       {/* Danh sách mở lên trên — đủ rộng cho tên đoạn */}
       {open && (
-        <div className="absolute bottom-full left-0 mb-2 z-30 w-64 max-h-60 overflow-y-auto rounded-lg border border-border bg-white dark:bg-gray-800 shadow-lg animate-fade-in">
+        <div className="absolute bottom-full left-0 mb-2 z-30 w-64 max-h-60 overflow-y-auto rounded-lg border border-border bg-surface shadow-lg animate-fade-in">
           {groups.map((group, groupIdx) => {
             const first = group[0];
             const titleMeaning = getDisplayMeaning(first.dialogueTitleVi || '', first.dialogueTitleEn || '', preference);

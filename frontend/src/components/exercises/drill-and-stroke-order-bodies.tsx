@@ -19,10 +19,10 @@ export function DrillBody({ payload }: ExerciseRendererProps) {
         {payload.items.map((item) => (
           <div
             key={item.label}
-            className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-center shadow-sm"
+            className="rounded-lg border border-border bg-surface px-3 py-2 text-center shadow-sm"
           >
-            <p className="chinese-text text-base text-gray-900">{item.hanzi}</p>
-            <p className="text-xs italic text-blue-700">{item.pinyin}</p>
+            <p className="chinese-text text-base text-foreground">{item.hanzi}</p>
+            <p className="text-xs italic text-primary-dark">{item.pinyin}</p>
           </div>
         ))}
       </div>
@@ -35,10 +35,10 @@ export function StrokeOrderBody({ payload, images }: ExerciseRendererProps) {
   return (
     <div className="space-y-3">
       {payload.items.map((item) => (
-        <div key={item.label} className="rounded-xl border border-gray-200 p-3">
+        <div key={item.label} className="rounded-xl border border-border p-3">
           <div className="mb-2 flex items-baseline gap-2">
-            <span className="chinese-text text-xl font-semibold text-gray-900">{item.hanzi}</span>
-            <span className="text-sm italic text-blue-700">{item.pinyin}</span>
+            <span className="chinese-text text-xl font-semibold text-foreground">{item.hanzi}</span>
+            <span className="text-sm italic text-primary-dark">{item.pinyin}</span>
           </div>
           {item.imageRef && images[item.imageRef] && (
             <ExerciseImageSlot image={images[item.imageRef]} />

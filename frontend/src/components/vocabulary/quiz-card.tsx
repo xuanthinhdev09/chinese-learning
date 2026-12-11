@@ -200,9 +200,9 @@ export function QuizCard() {
                 className={cn(
                   'relative w-full p-5 rounded-2xl border-2 transition-all active:scale-[0.98]',
                   showCorrect
-                    ? 'border-accent bg-accent-light/70 text-emerald-900 shadow-sm'
+                    ? 'border-accent bg-accent-light/70 text-accent-hover dark:text-accent shadow-sm'
                     : showWrong
-                      ? 'border-destructive bg-destructive-light/70 text-red-900 animate-shake'
+                      ? 'border-destructive bg-destructive-light/70 text-destructive animate-shake'
                       : isSelected
                         ? 'border-primary bg-primary-subtle'
                         : 'border-border bg-surface hover:border-primary/50 hover:bg-primary-subtle',

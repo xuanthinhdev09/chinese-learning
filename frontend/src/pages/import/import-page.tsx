@@ -251,7 +251,7 @@ export default function ImportPage() {
     <>
       <Header />
       <Breadcrumbs />
-      <div className="min-h-screen bg-gray-50 pt-32 pb-8 px-4">
+      <div className="min-h-screen bg-background-alt pt-32 pb-8 px-4">
         <div className="max-w-3xl mx-auto">
           <h1 className="text-3xl font-bold mb-8">{t('import.title')}</h1>
 
@@ -297,7 +297,7 @@ export default function ImportPage() {
           <button
             onClick={handlePrevious}
             disabled={currentStep === 1 || isImporting}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 bg-background-alt text-muted rounded-lg hover:bg-border disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {t('import.previousStep')}
           </button>
@@ -336,7 +336,7 @@ function StepIndicator({ currentStep }: StepIndicatorProps) {
                     ? 'bg-green-500 text-white'
                     : isActive
                     ? 'bg-blue-500 text-white'
-                    : 'bg-gray-200 text-gray-500'
+                    : 'bg-background-alt text-muted'
                 }`}
               >
                 {isCompleted ? '✓' : stepNum}
@@ -344,7 +344,7 @@ function StepIndicator({ currentStep }: StepIndicatorProps) {
               {index < 2 && (
                 <div
                   className={`w-16 h-1 ${
-                    stepNum < currentStep ? 'bg-green-500' : 'bg-gray-200'
+                    stepNum < currentStep ? 'bg-green-500' : 'bg-background-alt'
                   }`}
                 />
               )}
@@ -395,9 +395,9 @@ function ImportStep({
 }: ImportStepProps) {
   const { t } = useTranslation();
   const statusColors = {
-    locked: 'border-gray-200 bg-gray-50',
-    active: 'border-blue-500 bg-white',
-    completed: 'border-green-500 bg-green-50',
+    locked: 'border-border bg-background-alt',
+    active: 'border-primary bg-surface',
+    completed: 'border-accent bg-accent-light',
   };
 
   const statusIcons = {
@@ -427,14 +427,14 @@ function ImportStep({
           {statusIcons[step.status]} {t('import.stepTitle', { id: step.id, title: t(step.titleKey) })}
         </h3>
         {step.status === 'locked' && !isImporting && (
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-muted">
             {t('import.completePrevious')}
           </span>
         )}
       </div>
 
       {step.descKey && (
-        <p className="text-sm text-gray-600 mt-2">{t(step.descKey)}</p>
+        <p className="text-sm text-muted mt-2">{t(step.descKey)}</p>
       )}
 
       {isActive && !hasResult && (
@@ -452,7 +452,7 @@ function ImportStep({
             />
           )}
           {mutationError && (
-            <div className="mt-2 text-sm text-red-600">
+            <div className="mt-2 text-sm text-destructive">
               {t('import.errorPrefix', { message: mutationError.message })}
             </div>
           )}
@@ -477,12 +477,12 @@ function ImportStep({
       )}
 
       {hasResult && (
-        <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-4">
+        <div className="mt-4 bg-accent-light border border-accent rounded-lg p-4">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-green-600 text-2xl">✓</span>
-            <h4 className="font-semibold text-green-800">{t('import.success')}</h4>
+            <h4 className="font-semibold text-accent-hover dark:text-accent">{t('import.success')}</h4>
           </div>
-          <div className="text-sm text-green-700">
+          <div className="text-sm text-accent-hover dark:text-accent">
             <p>
               {t('import.created', { count: getCreatedCount(result) })}
             </p>
@@ -490,10 +490,10 @@ function ImportStep({
               {t('import.skipped', { count: getSkippedCount(result) })}
             </p>
             {result.errors && result.errors.length > 0 && (
-              <p className="text-yellow-700">{t('import.errors', { count: result.errors.length })}</p>
+              <p className="text-energy-dark">{t('import.errors', { count: result.errors.length })}</p>
             )}
             {getMapping(result) && (
-              <button className="mt-2 text-blue-600 hover:text-blue-700 underline">
+              <button className="mt-2 text-primary-dark hover:text-primary underline">
                 {t('import.downloadMapping')}
               </button>
             )}
@@ -503,35 +503,35 @@ function ImportStep({
 
       {/* Imported Lessons Display for Step 1 */}
       {step.id === 1 && hasResult && importedLessons.length > 0 && (
-        <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <h4 className="font-semibold text-blue-800 mb-3">
+        <div className="mt-4 bg-primary-light border border-primary/30 rounded-lg p-4">
+          <h4 className="font-semibold text-primary-dark mb-3">
             {t('import.importedLessonsTitle')}
           </h4>
           {loadingLessons ? (
-            <p className="text-sm text-blue-600">{t('import.loadingLessons')}</p>
+            <p className="text-sm text-primary-dark">{t('import.loadingLessons')}</p>
           ) : (
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {importedLessons.map((lesson) => (
                 <div
                   key={lesson.id}
-                  className="bg-white border border-blue-100 rounded p-3 text-sm"
+                  className="bg-surface border border-primary/30 rounded p-3 text-sm"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1">
-                      <div className="font-medium text-gray-800">
+                      <div className="font-medium text-foreground">
                         {lesson.order}. {lesson.title}
                       </div>
                       {lesson.description && (
-                        <div className="text-gray-600 text-xs mt-1">
+                        <div className="text-muted text-xs mt-1">
                           {lesson.description}
                         </div>
                       )}
-                      <div className="flex gap-4 mt-2 text-xs text-gray-500">
+                      <div className="flex gap-4 mt-2 text-xs text-muted">
                         <span>HSK {lesson.hskLevel.level}</span>
                         <span>{t('import.vocabCount', { count: lesson.vocabularyCount })}</span>
                       </div>
                     </div>
-                    <div className="bg-blue-100 px-2 py-1 rounded text-xs font-mono text-blue-700">
+                    <div className="bg-primary-light px-2 py-1 rounded text-xs font-mono text-primary-dark">
                       {lesson.slug}
                     </div>
                   </div>

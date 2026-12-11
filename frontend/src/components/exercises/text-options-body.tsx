@@ -9,9 +9,9 @@ import { AnswerMark, LetterButton, SentenceText } from './exercise-bits';
 
 function ExampleBlock({ example }: { example: ExerciseExample }) {
   return (
-    <div className="rounded-xl bg-blue-50 p-3">
+    <div className="rounded-xl bg-primary-light p-3">
       <SentenceText hanzi={example.hanzi} pinyin={example.pinyin} vi={example.vi} en={example.en} />
-      {example.answer && <span className="text-sm font-semibold text-blue-700">→ {example.answer}</span>}
+      {example.answer && <span className="text-sm font-semibold text-primary-dark">→ {example.answer}</span>}
     </div>
   );
 }
@@ -31,7 +31,7 @@ export function TextOptionsBody({ payload, answers, onAnswer, checked }: Exercis
     <div className="space-y-4">
       {payload.example != null && <ExampleBlock example={payload.example as ExerciseExample} />}
       {bank.length > 0 && (
-        <div className="flex flex-wrap gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3">
+        <div className="flex flex-wrap gap-2 rounded-xl border border-border bg-background-alt p-3">
           {bank.map((opt) => {
             const used = opt.letter === usedByExample;
             return (
@@ -39,15 +39,15 @@ export function TextOptionsBody({ payload, answers, onAnswer, checked }: Exercis
                 key={opt.letter}
                 className={
                   used
-                    ? 'flex items-baseline gap-1 rounded-lg bg-white px-2 py-1 shadow-sm opacity-60'
-                    : 'flex items-baseline gap-1 rounded-lg bg-white px-2 py-1 shadow-sm'
+                    ? 'flex items-baseline gap-1 rounded-lg bg-surface px-2 py-1 shadow-sm opacity-60'
+                    : 'flex items-baseline gap-1 rounded-lg bg-surface px-2 py-1 shadow-sm'
                 }
               >
                 <span
                   className={
                     used
-                      ? 'text-xs font-bold text-gray-400 line-through decoration-red-600 decoration-2'
-                      : 'text-xs font-bold text-blue-700'
+                      ? 'text-xs font-bold text-muted/70 line-through decoration-red-600 decoration-2'
+                      : 'text-xs font-bold text-primary-dark'
                   }
                 >
                   {opt.letter}
@@ -55,8 +55,8 @@ export function TextOptionsBody({ payload, answers, onAnswer, checked }: Exercis
                 <span
                   className={
                     used
-                      ? 'chinese-text text-sm text-gray-400 line-through decoration-red-600 decoration-2'
-                      : 'chinese-text text-sm text-gray-900'
+                      ? 'chinese-text text-sm text-muted/70 line-through decoration-red-600 decoration-2'
+                      : 'chinese-text text-sm text-foreground'
                   }
                 >
                   {opt.hanzi}
@@ -71,9 +71,9 @@ export function TextOptionsBody({ payload, answers, onAnswer, checked }: Exercis
         const chosen = answers[item.label];
         const correct = checked && isItemCorrect(item, chosen);
         return (
-          <div key={item.label} className="rounded-xl border border-gray-200 p-3">
+          <div key={item.label} className="rounded-xl border border-border p-3">
             <div className="flex flex-wrap items-start gap-2">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-600">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-background-alt text-sm font-semibold text-muted">
                 {item.label}
               </span>
               <div className="min-w-0 flex-1">
@@ -119,7 +119,7 @@ export function TextOptionsBody({ payload, answers, onAnswer, checked }: Exercis
               {checked && item.answer !== undefined && (
                 <span className="flex items-center">
                   <AnswerMark correct={correct} />
-                  <span className="ml-1 text-sm text-gray-500">
+                  <span className="ml-1 text-sm text-muted">
                     {String(item.answer)}
                     {bank.length === 0 &&
                       ` = ${options.find((o) => o.letter === item.answer)?.hanzi ?? ''}`}

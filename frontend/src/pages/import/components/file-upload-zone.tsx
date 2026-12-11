@@ -83,7 +83,7 @@ export function FileUploadZone({
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-sm font-medium text-muted">
         {label}
       </label>
 
@@ -94,8 +94,8 @@ export function FileUploadZone({
           onDragLeave={handleDragLeave}
           className={`border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center cursor-pointer transition-colors ${
             isDragging
-              ? 'border-blue-500 bg-blue-50'
-              : 'border-gray-300'
+              ? 'border-primary bg-primary-light'
+              : 'border-border'
           } ${
             disabled
               ? 'opacity-50 cursor-not-allowed'
@@ -103,7 +103,7 @@ export function FileUploadZone({
           }`}
         >
           <svg
-            className="w-12 h-12 text-gray-400 mb-4"
+            className="w-12 h-12 text-muted/70 mb-4"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -115,7 +115,7 @@ export function FileUploadZone({
               d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
             />
           </svg>
-          <p className="text-gray-600 text-center">
+          <p className="text-muted text-center">
             {isDragging ? t('import.dropHere') : t('import.dragDrop')}
           </p>
           <input
@@ -128,7 +128,7 @@ export function FileUploadZone({
           />
           <label
             htmlFor={inputId}
-            className={`mt-4 text-sm text-blue-600 hover:text-blue-700 ${
+            className={`mt-4 text-sm text-primary-dark hover:text-primary ${
               disabled ? 'pointer-events-none' : ''
             }`}
           >
@@ -136,11 +136,11 @@ export function FileUploadZone({
           </label>
         </div>
       ) : (
-        <div className="border rounded-lg p-4 bg-gray-50">
+        <div className="border rounded-lg p-4 bg-background-alt">
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium text-gray-900">{file.name}</p>
-              <p className="text-sm text-gray-500">
+              <p className="font-medium text-foreground">{file.name}</p>
+              <p className="text-sm text-muted">
                 {formatFileSize(file.size)} •{' '}
                 {new Date(file.lastModified).toLocaleDateString()}
               </p>
@@ -151,7 +151,7 @@ export function FileUploadZone({
                 onFileRemove();
               }}
               disabled={disabled}
-              className="text-red-600 hover:text-red-700 disabled:opacity-50"
+              className="text-destructive hover:text-destructive/80 disabled:opacity-50"
             >
               {t('import.remove')}
             </button>
@@ -160,7 +160,7 @@ export function FileUploadZone({
       )}
 
       {error && (
-        <div className="text-red-600 text-sm mt-1">
+        <div className="text-destructive text-sm mt-1">
           {error}
         </div>
       )}

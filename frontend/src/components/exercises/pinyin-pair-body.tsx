@@ -15,9 +15,9 @@ export function PinyinPairBody({ payload, answers, onAnswer, checked }: Exercise
         return (
           <div
             key={item.label}
-            className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 p-2.5"
+            className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-2.5"
           >
-            <span className="w-10 shrink-0 text-sm font-semibold text-gray-600">{item.label}</span>
+            <span className="w-10 shrink-0 text-sm font-semibold text-muted">{item.label}</span>
             <div className="flex gap-2">
               {pair.map((pinyin, i) => {
                 const value = String(i + 1);
@@ -37,7 +37,7 @@ export function PinyinPairBody({ payload, answers, onAnswer, checked }: Exercise
             {checked && item.answer !== undefined && (
               <span className="flex items-center">
                 <AnswerMark correct={correct} />
-                <span className="ml-1 text-sm text-gray-500">
+                <span className="ml-1 text-sm text-muted">
                   {pair[Number(item.answer) - 1] ?? ''}
                 </span>
               </span>

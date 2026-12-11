@@ -39,7 +39,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
       {/* Mobile Menu */}
       <div
         className={cn(
-          'fixed top-16 left-0 right-0 bottom-0 bg-gray-50 dark:bg-gray-900 z-50',
+          'fixed top-16 left-0 right-0 bottom-0 bg-background z-50',
           'transform transition-transform duration-300 ease-in-out md:hidden',
           'overflow-y-auto',
           isOpen ? 'translate-x-0' : '-translate-x-full'
@@ -53,12 +53,12 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                 onClick={() => handleNavigate('/profile')}
                 className={cn(
                   'w-full flex items-center gap-4',
-                  'bg-white dark:bg-gray-800',
+                  'bg-surface',
                   'border border-gray-100 dark:border-gray-700',
                   'rounded-xl px-4 py-4',
                   'shadow-sm',
                   'transition-all duration-200 ease-out',
-                  'hover:bg-gray-50 dark:hover:bg-gray-700',
+                  'hover:bg-background-alt',
                   'hover:scale-[1.01] hover:shadow-md'
                 )}
               >
@@ -76,7 +76,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             </section>
 
             {/* Divider */}
-            <div className="border-t border-gray-200 dark:border-gray-700" />
+            <div className="border-t border-border dark:border-gray-700" />
 
             {/* Language Switcher */}
             <section className="flex flex-col gap-2">

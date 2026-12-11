@@ -30,7 +30,7 @@ export const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps & Reac
           // Base layout
           'w-full text-left flex items-center gap-3',
           // Card styling
-          'bg-white dark:bg-gray-800',
+          'bg-surface',
           'border border-gray-100 dark:border-gray-700',
           'rounded-xl',
           // Spacing (comfortable touch target)
@@ -40,7 +40,7 @@ export const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps & Reac
           // Transitions
           'transition-all duration-200 ease-out',
           // Hover state
-          'hover:bg-gray-50 dark:hover:bg-gray-700',
+          'hover:bg-background-alt',
           'hover:border-primary/20 dark:hover:border-primary/30',
           'hover:scale-[1.02]',
           'hover:shadow-md',

@@ -85,7 +85,7 @@ export default function LessonCard({ lesson, locked = false, state }: LessonCard
 
       {!isLocked && (
         <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs font-semibold">
-          <span className={cn(isCurrent ? 'text-primary-dark' : isCompleted ? 'text-emerald-700' : 'text-muted')}>
+          <span className={cn(isCurrent ? 'text-primary-dark' : isCompleted ? 'text-accent-hover dark:text-accent' : 'text-muted')}>
             {isCurrent
               ? t('hsk.continue')
               : isCompleted

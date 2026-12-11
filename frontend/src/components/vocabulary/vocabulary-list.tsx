@@ -14,7 +14,7 @@ export default function VocabularyList({ vocabularies, loading }: VocabularyList
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {[...Array(6)].map((_, i) => (
-          <div key={i} className="bg-gray-100 rounded-xl h-48 animate-pulse" />
+          <div key={i} className="bg-background-alt rounded-xl h-48 animate-pulse" />
         ))}
       </div>
     );
@@ -23,7 +23,7 @@ export default function VocabularyList({ vocabularies, loading }: VocabularyList
   if (vocabularies.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-600">{t('vocabulary.list.empty')}</p>
+        <p className="text-muted">{t('vocabulary.list.empty')}</p>
       </div>
     );
   }

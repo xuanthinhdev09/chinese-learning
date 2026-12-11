@@ -23,10 +23,10 @@ export function RadicalGroupsBody({ payload, answers, onAnswer, checked }: Exerc
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-gray-500">{t('exercises.radicalHint')}</p>
+      <p className="text-xs text-muted">{t('exercises.radicalHint')}</p>
       {groups.length > 0 && (
-        <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <div className="rounded-xl border border-border bg-background-alt p-3">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
             {t('exercises.radicalPool')}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -39,15 +39,15 @@ export function RadicalGroupsBody({ payload, answers, onAnswer, checked }: Exerc
                 className={
                   chipBase +
                   (checked
-                    ? 'border-gray-200 bg-white text-gray-400'
-                    : 'border-gray-300 bg-white text-gray-900 hover:border-blue-400')
+                    ? 'border-border bg-surface text-muted/70'
+                    : 'border-border bg-surface text-foreground hover:border-primary/60')
                 }
               >
                 {opt.hanzi}
               </button>
             ))}
             {poolOptions.length === 0 && (
-              <p className="text-xs text-gray-400">{t('exercises.radicalPoolEmpty')}</p>
+              <p className="text-xs text-muted/70">{t('exercises.radicalPoolEmpty')}</p>
             )}
           </div>
         </div>
@@ -62,17 +62,17 @@ export function RadicalGroupsBody({ payload, answers, onAnswer, checked }: Exerc
         return (
           <div
             key={group.label}
-            className={`rounded-xl border p-3 ${isActive ? 'border-blue-400 bg-blue-50/50' : 'border-gray-200'}`}
+            className={`rounded-xl border p-3 ${isActive ? 'border-primary bg-primary-light/50' : 'border-border'}`}
           >
             <button
               type="button"
               className="flex items-center gap-2"
               onClick={() => onAnswer(activeGroupKey, group.label)}
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-600">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-background-alt text-sm font-semibold text-muted">
                 {group.label}
               </span>
-              <span className="chinese-text text-lg font-semibold text-gray-900">
+              <span className="chinese-text text-lg font-semibold text-foreground">
                 {group.radical}
               </span>
               {checked && <AnswerMark correct={correct} />}
@@ -89,10 +89,10 @@ export function RadicalGroupsBody({ payload, answers, onAnswer, checked }: Exerc
                     className={
                       chipBase +
                       (belongsHere
-                        ? 'border-green-500 bg-green-100 text-green-800'
+                        ? 'border-accent bg-accent-light text-accent-hover dark:text-accent'
                         : checked
-                          ? 'border-red-400 bg-red-100 text-red-700'
-                          : 'border-blue-500 bg-blue-100 text-blue-800')
+                          ? 'border-destructive/40 bg-destructive-light text-destructive'
+                          : 'border-primary bg-primary-light text-primary-dark')
                     }
                   >
                     {opt.hanzi}
@@ -100,7 +100,7 @@ export function RadicalGroupsBody({ payload, answers, onAnswer, checked }: Exerc
                 );
               })}
               {groupOptions.length === 0 && (
-                <p className="text-xs text-gray-400">{t('exercises.radicalGroupEmpty')}</p>
+                <p className="text-xs text-muted/70">{t('exercises.radicalGroupEmpty')}</p>
               )}
             </div>
           </div>

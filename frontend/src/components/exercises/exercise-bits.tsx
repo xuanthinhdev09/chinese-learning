@@ -29,10 +29,10 @@ export function LetterButton({
 }) {
   let cls =
     'flex min-w-9 items-center justify-center rounded-lg border px-2.5 py-1.5 text-sm font-medium transition-colors ';
-  if (correct) cls += 'border-green-500 bg-green-100 text-green-800 ';
-  else if (wrong) cls += 'border-red-400 bg-red-100 text-red-700 ';
-  else if (selected) cls += 'border-blue-500 bg-blue-100 text-blue-800 ';
-  else cls += 'border-gray-300 bg-white text-gray-700 hover:border-blue-400 ';
+  if (correct) cls += 'border-accent bg-accent-light text-accent-hover dark:text-accent ';
+  else if (wrong) cls += 'border-destructive/40 bg-destructive-light text-destructive ';
+  else if (selected) cls += 'border-primary bg-primary-light text-primary-dark ';
+  else cls += 'border-border bg-surface text-muted hover:border-primary/60 ';
   if (disabled && !correct && !wrong) cls += 'opacity-60';
   if (className) cls += className;
   return (
@@ -65,9 +65,9 @@ export function SentenceText({
   const gloss = getDisplayMeaning(vi || '', en || '', preference);
   return (
     <div className="min-w-0">
-      {hanzi && <p className="chinese-text text-base text-gray-900">{hanzi}</p>}
-      {pinyin && <p className="text-sm italic text-blue-700">{pinyin}</p>}
-      {gloss && <p className="text-xs text-gray-500">{gloss}</p>}
+      {hanzi && <p className="chinese-text text-base text-foreground">{hanzi}</p>}
+      {pinyin && <p className="text-sm italic text-primary-dark">{pinyin}</p>}
+      {gloss && <p className="text-xs text-muted">{gloss}</p>}
     </div>
   );
 }

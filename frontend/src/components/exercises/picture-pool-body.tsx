@@ -13,7 +13,7 @@ function PoolLetterBadge({ letter, usedByExample }: { letter: string; usedByExam
     <span
       className={
         used
-          ? 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-gray-200 text-xs font-bold text-gray-500 line-through decoration-red-600 decoration-2'
+          ? 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-background-alt text-xs font-bold text-muted line-through decoration-red-600 decoration-2'
           : 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-gray-800 text-xs font-bold text-white'
       }
     >
@@ -25,8 +25,8 @@ function PoolLetterBadge({ letter, usedByExample }: { letter: string; usedByExam
 function ExampleBlock({ example, images }: { example: ExerciseExample; images: Record<string, LessonExerciseImage> }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-xl bg-blue-50 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+    <div className="rounded-xl bg-primary-light p-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
         {t('exercises.example')}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -34,7 +34,7 @@ function ExampleBlock({ example, images }: { example: ExerciseExample; images: R
           <ExerciseImageSlot image={images[example.imageRef]} compact />
         )}
         <SentenceText hanzi={example.hanzi} pinyin={example.pinyin} vi={example.vi} en={example.en} />
-        {example.answer && <span className="chinese-text text-sm font-semibold text-blue-700">→ {example.answer}</span>}
+        {example.answer && <span className="chinese-text text-sm font-semibold text-primary-dark">→ {example.answer}</span>}
       </div>
     </div>
   );
@@ -77,14 +77,14 @@ export function PicturePoolBody({ payload, images, answers, onAnswer, checked }:
           // one full-width row below); sm+ keeps the single inline row.
           const hasText = !!(item.hanzi || item.pinyin);
           const numberBadge = (
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-600">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-background-alt text-sm font-semibold text-muted">
               {item.label}
             </span>
           );
           return (
             <div
               key={item.label}
-              className="flex flex-col gap-2 rounded-xl border border-gray-200 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
+              className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
             >
               {hasText && (
                 <div className="flex items-center gap-3 sm:flex-1">
@@ -120,7 +120,7 @@ export function PicturePoolBody({ payload, images, answers, onAnswer, checked }:
                 {checked && item.answer !== undefined && (
                   <span className="flex shrink-0 items-center">
                     <AnswerMark correct={correct} />
-                    <span className="ml-1 text-sm text-gray-500">{String(item.answer)}</span>
+                    <span className="ml-1 text-sm text-muted">{String(item.answer)}</span>
                   </span>
                 )}
               </div>

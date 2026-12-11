@@ -72,7 +72,7 @@ export function ExerciseCard({
   const Renderer = TYPE_RENDERERS[exercise.typeCode];
   if (!Renderer) {
     return (
-      <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800">
+      <div className="rounded-2xl border border-warning/35 bg-warning-light p-4 text-sm text-energy-dark">
         {t('exercises.unknownType', { type: exercise.typeCode })}
       </div>
     );

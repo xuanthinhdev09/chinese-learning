@@ -32,7 +32,7 @@ export function SpeedControl({ value, onChange, disabled = false }: SpeedControl
       </button>
 
       {open && (
-        <div className="absolute left-0 mt-2 w-44 bg-white rounded-lg shadow-lg border border-border z-10 animate-fade-in">
+        <div className="absolute left-0 mt-2 w-44 bg-surface rounded-lg shadow-lg border border-border z-10 animate-fade-in">
           <div className="p-2">
             <p className="text-xs text-muted mb-2 text-center">{t('today.speed.title')}</p>
             {SPEED_OPTIONS.map((option) => (

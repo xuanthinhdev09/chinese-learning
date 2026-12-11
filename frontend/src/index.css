@@ -66,12 +66,12 @@
   --rgb-wood-light: 196 142 104;
   --rgb-wood-dark: 30 20 14;
 
-  --rgb-surface: 35 26 20;           /* #231A14 Dark lacquer card */
+  --rgb-surface: 41 31 24;           /* #291F18 Dark lacquer card — clearer lift */
   --rgb-background: 24 18 14;        /* #18120E Study at night */
-  --rgb-background-alt: 46 35 27;    /* #2E231B */
-  --rgb-foreground: 245 233 211;     /* #F5E9D3 Warm rice paper text */
-  --rgb-muted: 181 158 136;          /* #B59E88 */
-  --rgb-border: 69 52 40;            /* #453428 */
+  --rgb-background-alt: 54 41 32;    /* #362920 Elevated warm wood */
+  --rgb-foreground: 248 238 220;     /* #F8EEDC High-contrast rice paper text */
+  --rgb-muted: 196 175 153;          /* #C4AF99 Clearer secondary text */
+  --rgb-border: 84 64 50;            /* #544032 Crisp timber border */
 
   --rgb-destructive: 239 102 96;
   --rgb-destructive-light: 66 24 24;

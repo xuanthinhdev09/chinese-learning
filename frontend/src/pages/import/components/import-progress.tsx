@@ -22,7 +22,7 @@ export function ImportProgress({
   return (
     <div className="space-y-4">
       {/* Progress Bar */}
-      <div className="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+      <div className="w-full bg-background-alt rounded-full h-4 overflow-hidden">
         <div
           className="bg-blue-600 h-4 transition-all duration-300 ease-in-out"
           style={{ width: `${progress}%` }}
@@ -38,7 +38,7 @@ export function ImportProgress({
 
       {/* Status Message */}
       {isImporting && progress < 100 && (
-        <div className="flex items-center text-gray-600">
+        <div className="flex items-center text-muted">
           <svg
             className="animate-spin h-5 w-5 mr-2"
             fill="none"
@@ -73,9 +73,9 @@ interface StatCardProps {
 
 function StatCard({ label, value, color }: StatCardProps) {
   const colorClasses = {
-    green: 'bg-green-100 text-green-800 border-green-200',
-    yellow: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-    red: 'bg-red-100 text-red-800 border-red-200',
+    green: 'bg-accent-light text-accent-hover dark:text-accent border-accent',
+    yellow: 'bg-warning-light text-energy-dark border-warning/35',
+    red: 'bg-destructive-light text-destructive border-destructive/40',
   };
 
   return (

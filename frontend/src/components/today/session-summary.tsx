@@ -48,7 +48,7 @@ export function SessionSummary({ streak, counts, onBack }: SessionSummaryProps) 
           </div>
           <div className="rounded-2xl bg-accent-light/60 border border-accent/20 px-4 py-4">
             <p className="text-2xl mb-1" aria-hidden="true">📖</p>
-            <p className="text-2xl font-extrabold text-emerald-800">
+            <p className="text-2xl font-extrabold text-accent-hover dark:text-accent">
               {counts.newDialogueDone ? '✓' : '—'}
             </p>
             <p className="text-xs font-medium text-muted">{t('today.summary.newLesson')}</p>

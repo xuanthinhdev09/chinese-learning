@@ -98,8 +98,8 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
           'transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
           'disabled:pointer-events-none disabled:opacity-50',
           isSelected
-            ? 'bg-white text-foreground shadow-sm'
-            : 'text-muted hover:text-foreground hover:bg-white/50',
+            ? 'bg-surface text-foreground shadow-sm'
+            : 'text-muted hover:text-foreground hover:bg-surface/60',
           className
         )}
         onClick={() => !disabled && onValueChange(value)}

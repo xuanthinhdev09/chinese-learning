@@ -105,7 +105,7 @@ export const Modal = React.forwardRef<HTMLDivElement, ModalProps>(
         <div
           ref={ref}
           className={cn(
-            'relative bg-white rounded-lg shadow-xl w-full',
+            'relative bg-surface rounded-lg shadow-xl w-full',
             'animate-bounce-in',
             sizeClasses[size],
             className

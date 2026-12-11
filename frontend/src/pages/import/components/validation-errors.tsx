@@ -30,15 +30,15 @@ export function ValidationErrors({
   };
 
   return (
-    <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+    <div className="mt-4 p-4 bg-destructive-light border border-destructive/40 rounded-lg">
       <div className="flex items-center justify-between mb-3">
-        <h4 className="font-semibold text-red-800">
+        <h4 className="font-semibold text-destructive">
           {t('import.validationTitle', { count: errors.length })}
         </h4>
         {onDismiss && (
           <button
             onClick={onDismiss}
-            className="text-red-600 hover:text-red-700 text-sm"
+            className="text-destructive hover:text-destructive/80 text-sm"
           >
             {t('import.dismiss')}
           </button>
@@ -78,7 +78,7 @@ export function ValidationErrors({
           </button>
           <button
             onClick={() => window.location.reload()}
-            className="px-3 py-1 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300"
+            className="px-3 py-1 bg-background-alt text-muted rounded text-sm hover:bg-border"
           >
             {t('import.reset')}
           </button>
@@ -102,18 +102,18 @@ function ErrorGroup({ title, errors, icon }: ErrorGroupProps) {
     <div className="mb-3">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center w-full text-left font-medium text-red-700 hover:text-red-800"
+        className="flex items-center w-full text-left font-medium text-destructive hover:text-destructive/80"
       >
         <span className="mr-2">{icon}</span>
         <span>{title}</span>
-        <span className="ml-2 text-sm text-red-600">({errors.length})</span>
+        <span className="ml-2 text-sm text-destructive">({errors.length})</span>
         <span className="ml-auto">{expanded ? '▼' : '▶'}</span>
       </button>
 
       {expanded && (
         <ul className="mt-2 ml-6 space-y-1">
           {errors.map((error, index) => (
-            <li key={index} className="text-sm text-red-600">
+            <li key={index} className="text-sm text-destructive">
               {error.row && <span className="font-medium">{t('import.rowPrefix', { row: error.row })} </span>}
               {error.field && <span className="font-medium">{error.field} - </span>}
               {error.message}

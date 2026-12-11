@@ -26,13 +26,13 @@ export function AvatarEmojiPicker({ value, onChange }: AvatarEmojiPickerProps) {
           className={cn(
             'aspect-square flex items-center justify-center',
             'text-2xl rounded-xl',
-            'bg-gray-50 dark:bg-gray-700',
-            'border border-gray-200 dark:border-gray-600',
+            'bg-background-alt',
+            'border border-border dark:border-gray-600',
             'transition-all duration-150',
-            'hover:bg-gray-100 dark:hover:bg-gray-600',
+            'hover:bg-background-alt/80',
             'active:scale-95',
             value === emoji &&
-              'ring-2 ring-blue-500 border-blue-500 bg-blue-50 dark:bg-blue-900/30'
+              'ring-2 ring-primary border-primary bg-primary-light'
           )}
         >
           {emoji}

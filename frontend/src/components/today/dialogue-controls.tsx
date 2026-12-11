@@ -108,7 +108,7 @@ export function DialogueActions({ showNextGroup, mode, onNextGroup, onDone }: Di
           <button
             type="button"
             onClick={() => onDone(false)}
-            className="btn btn-lg flex-1 bg-warning-light text-amber-900 border border-warning/30 hover:bg-warning/20"
+            className="btn btn-lg flex-1 bg-warning-light text-energy-dark border border-warning/30 hover:bg-warning/20"
             title={t('today.dialogue.failedTitle')}
           >
             {t('today.dialogue.failed')}

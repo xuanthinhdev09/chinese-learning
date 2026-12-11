@@ -93,7 +93,7 @@ export function ExerciseImageSlot({ image, compact = false }: ExerciseImageSlotP
         <img
           src={blobUrl}
           alt={t('exercises.imageAlt', { ref: image.ref })}
-          className={`rounded-lg border border-gray-200 bg-white ${compact ? 'max-h-28 w-auto' : 'max-w-full'}`}
+          className={`rounded-lg border border-border bg-surface ${compact ? 'max-h-28 w-auto' : 'max-w-full'}`}
         />
       </figure>
     );
@@ -109,10 +109,10 @@ export function ExerciseImageSlot({ image, compact = false }: ExerciseImageSlotP
         compact ? 'min-h-24' : 'min-h-28 w-full'
       } ${
         dragOver
-          ? 'border-blue-500 bg-blue-50'
+          ? 'border-primary bg-primary-light'
           : selected
-            ? 'border-blue-400 bg-blue-50/60'
-            : 'border-gray-300 bg-gray-50'
+            ? 'border-primary bg-primary-light/60'
+            : 'border-border bg-background-alt'
       }`}
     >
       <input
@@ -132,13 +132,13 @@ export function ExerciseImageSlot({ image, compact = false }: ExerciseImageSlotP
       </button>
       <span
         className={`max-w-full truncate px-1 text-center text-[10px] ${
-          selected && !uploadError ? 'text-blue-600' : 'text-gray-400'
+          selected && !uploadError ? 'text-primary-dark' : 'text-muted/70'
         }`}
       >
         {caption}
       </span>
       {!uploadError && selected && (
-        <span className="max-w-full truncate px-1 text-center text-[10px] text-gray-400">
+        <span className="max-w-full truncate px-1 text-center text-[10px] text-muted/70">
           {image.filePath}
         </span>
       )}

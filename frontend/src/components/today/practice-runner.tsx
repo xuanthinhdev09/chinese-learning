@@ -39,21 +39,21 @@ const RATING_OPTIONS = [
     value: 0,
     labelKey: 'today.practice.again',
     emoji: '↺',
-    style: 'border-destructive/25 bg-destructive-light/70 text-red-800 hover:bg-destructive hover:text-white',
+    style: 'border-destructive/25 bg-destructive-light/70 text-destructive hover:bg-destructive hover:text-white',
   },
   {
     keyNum: '2',
     value: 3,
     labelKey: 'today.practice.hard',
     emoji: '💪',
-    style: 'border-warning/30 bg-warning-light/80 text-amber-900 hover:bg-warning hover:text-white',
+    style: 'border-warning/30 bg-warning-light/80 text-energy-dark hover:bg-warning hover:text-white',
   },
   {
     keyNum: '3',
     value: 4,
     labelKey: 'today.practice.good',
     emoji: '👍',
-    style: 'border-accent/30 bg-accent-light/80 text-emerald-900 hover:bg-accent hover:text-white',
+    style: 'border-accent/30 bg-accent-light/80 text-accent-hover dark:text-accent hover:bg-accent hover:text-white',
   },
   {
     keyNum: '4',
@@ -288,9 +288,9 @@ export function PracticeRunner({ title, items, mode, onRate, onDone, distractorP
                     className={cn(
                       'relative px-4 py-5 rounded-2xl border-2 text-3xl chinese-text font-semibold transition-all break-words active:scale-[0.98]',
                       picked && option.isCorrect
-                        ? 'border-accent bg-accent-light/70 text-emerald-900 shadow-sm'
+                        ? 'border-accent bg-accent-light/70 text-accent-hover dark:text-accent shadow-sm'
                         : picked === option.id
-                          ? 'border-destructive bg-destructive-light/70 text-red-900 animate-shake'
+                          ? 'border-destructive bg-destructive-light/70 text-destructive animate-shake'
                           : 'border-border bg-surface text-foreground hover:border-primary/50 hover:bg-primary-subtle disabled:opacity-60'
                     )}
                   >

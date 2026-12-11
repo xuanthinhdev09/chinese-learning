@@ -14,21 +14,21 @@ export function TfJudgeBody({ payload, images, answers, onAnswer, checked }: Exe
   return (
     <div className="space-y-4">
       {examples.length > 0 && (
-        <div className="space-y-3 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <div className="space-y-3 rounded-xl border border-dashed border-border bg-background-alt p-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             {t('exercises.example')}
           </p>
           {examples.map((ex, i) => (
             <div key={i} className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-600">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-background-alt text-sm font-semibold text-muted">
                   例
                 </span>
                 {ex.imageRef && images[ex.imageRef] && (
                   <ExerciseImageSlot image={images[ex.imageRef]} compact />
                 )}
                 {ex.answer && (
-                  <span className="flex min-w-9 items-center justify-center rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm font-medium text-gray-700">
+                  <span className="flex min-w-9 items-center justify-center rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-muted">
                     {ex.answer}
                   </span>
                 )}
@@ -37,11 +37,11 @@ export function TfJudgeBody({ payload, images, answers, onAnswer, checked }: Exe
                 <SentenceText hanzi={ex.hanzi} pinyin={ex.pinyin} vi={ex.vi} en={ex.en} />
                 {ex.judgeHanzi && (
                   <div className="mt-1">
-                    <p className="chinese-text text-base font-medium text-gray-800">
+                    <p className="chinese-text text-base font-medium text-foreground">
                       * {ex.judgeHanzi}
                     </p>
                     {ex.judgePinyin && (
-                      <p className="text-[11px] italic text-blue-700">* {ex.judgePinyin}</p>
+                      <p className="text-[11px] italic text-primary-dark">* {ex.judgePinyin}</p>
                     )}
                   </div>
                 )}
@@ -56,9 +56,9 @@ export function TfJudgeBody({ payload, images, answers, onAnswer, checked }: Exe
         return (
           <div
             key={item.label}
-            className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 p-3"
+            className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-3"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-600">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-background-alt text-sm font-semibold text-muted">
               {item.label}
             </span>
             {item.imageRef && images[item.imageRef] && (
@@ -68,11 +68,11 @@ export function TfJudgeBody({ payload, images, answers, onAnswer, checked }: Exe
               <SentenceText hanzi={item.hanzi} pinyin={item.pinyin} vi={item.vi} en={item.en} />
               {item.judgeHanzi && (
                 <div className="mt-1">
-                  <p className="chinese-text text-base font-medium text-gray-800">
+                  <p className="chinese-text text-base font-medium text-foreground">
                     * {item.judgeHanzi}
                   </p>
                   {item.judgePinyin && (
-                    <p className="text-[11px] italic text-blue-700">* {item.judgePinyin}</p>
+                    <p className="text-[11px] italic text-primary-dark">* {item.judgePinyin}</p>
                   )}
                 </div>
               )}
@@ -92,7 +92,7 @@ export function TfJudgeBody({ payload, images, answers, onAnswer, checked }: Exe
             {checked && item.answer !== undefined && (
               <span className="flex items-center">
                 <AnswerMark correct={correct} />
-                <span className="chinese-text ml-1 text-sm text-gray-500">= {String(item.answer)}</span>
+                <span className="chinese-text ml-1 text-sm text-muted">= {String(item.answer)}</span>
               </span>
             )}
           </div>
