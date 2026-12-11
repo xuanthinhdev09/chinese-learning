@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { apiClient } from '../lib/api-client';
+import { useGuestStore } from './guest-store';
 
 interface User {
   id: string;
@@ -73,6 +74,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
     // Save to localStorage
     localStorage.setItem('accessToken', data.accessToken);
+    useGuestStore.getState().exitGuestMode();
   },
 
   register: async (email, username, password) => {
@@ -105,6 +107,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       });
       // Save to localStorage
       localStorage.setItem('accessToken', data.accessToken);
+      useGuestStore.getState().exitGuestMode();
     }
   },
 
@@ -145,6 +148,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         const user = await response.json();
         // localStorage có thể đã được refresh cập nhật token mới
         set({ user, accessToken: localStorage.getItem('accessToken'), isAuthenticated: true, isLoading: false });
+        useGuestStore.getState().exitGuestMode();
       } else {
         // Refresh cũng thất bại → session thực sự hết hạn
         set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });

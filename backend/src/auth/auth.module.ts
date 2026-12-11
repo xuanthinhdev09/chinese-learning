@@ -8,6 +8,7 @@ import { AuthController } from './auth.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from './guards/optional-jwt-auth.guard';
 import { RefreshJwtGuard } from './guards/refresh-jwt.guard';
 import { PrismaModule } from '../prisma/prisma.module';
 import { DEFAULT_ACCESS_TOKEN_TTL } from './token-lifetimes';
@@ -39,8 +40,9 @@ import { DEFAULT_ACCESS_TOKEN_TTL } from './token-lifetimes';
     JwtStrategy,
     JwtRefreshStrategy,
     JwtAuthGuard,
+    OptionalJwtAuthGuard,
     RefreshJwtGuard,
   ],
-  exports: [AuthService, JwtAuthGuard, RefreshJwtGuard],
+  exports: [AuthService, JwtAuthGuard, OptionalJwtAuthGuard, RefreshJwtGuard],
 })
 export class AuthModule {}

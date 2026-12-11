@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../../stores/auth-store';
+import { useGuestStore } from '../../../stores/guest-store';
 import { useDailySession } from '../../../hooks/use-daily-session';
 import { Button } from '../../ui/button/button';
 import {
@@ -27,6 +28,7 @@ export const Header = React.forwardRef<HTMLElement, HeaderProps>(
     const { pathname } = useLocation();
     const { t } = useTranslation();
     const { isAuthenticated, user, logout } = useAuthStore();
+    const isGuest = useGuestStore((state) => state.isGuest);
     const { data: plan } = useDailySession();
 
     const streak = plan?.streak ?? 0;
@@ -187,6 +189,11 @@ export const Header = React.forwardRef<HTMLElement, HeaderProps>(
               </div>
             ) : (
               <div className="flex items-center gap-2.5">
+                {isGuest && (
+                  <span className="badge-primary hidden sm:inline-flex">
+                    {t('guest.badge')}
+                  </span>
+                )}
                 <ThemeToggle />
                 <LanguageToggle />
                 <Button

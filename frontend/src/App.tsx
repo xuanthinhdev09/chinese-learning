@@ -1,6 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from './stores/auth-store';
+import { useGuestStore } from './stores/guest-store';
+import { getCurrentLesson } from './api/daily-session';
+import { CURRENT_LESSON_QUERY_KEY } from './hooks/use-daily-session';
 import LoginPage from './pages/auth/login-page';
 import RegisterPage from './pages/auth/register-page';
 import DashboardPage from './pages/dashboard/dashboard-page';
@@ -38,10 +42,11 @@ function RouteGuard() {
   return <Navigate to="/dashboard" replace />;
 }
 
-// Protected route wrapper
+// Protected route wrapper — allows both authenticated users and guest sessions
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isLoading = useAuthStore((state) => state.isLoading);
+  const isGuest = useGuestStore((state) => state.isGuest);
 
   // Show loading while checking auth
   if (isLoading) {
@@ -52,11 +57,35 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !isGuest) {
     return <Navigate to="/login" replace />;
   }
 
   return <>{children}</>;
+}
+
+/** /learn without an id → jump to the current lesson (lesson 1 HSK 1 for guests) */
+function LearnRedirect() {
+  const { data, isLoading } = useQuery({
+    queryKey: CURRENT_LESSON_QUERY_KEY,
+    queryFn: getCurrentLesson,
+    staleTime: 60_000,
+    retry: 1,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-muted font-medium">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!data?.lessonId) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <Navigate to={`/learn/${data.lessonId}`} replace />;
 }
 
 // Public route wrapper (redirect to homepage if authenticated)
@@ -128,6 +157,7 @@ function App() {
           <Route path="hsk/:id" element={<HskDetailPage />} />
           <Route path="lessons/:lessonId" element={<LegacyLessonRedirect />} />
           <Route path="lessons/:lessonId/exercises" element={<LegacyLessonRedirect />} />
+          <Route path="learn" element={<LearnRedirect />} />
           <Route path="learn/:lessonId" element={<LessonLearnPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="vocabulary/study" element={<VocabularyStudyPage />} />

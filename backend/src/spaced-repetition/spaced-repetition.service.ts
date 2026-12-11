@@ -26,7 +26,8 @@ export class SpacedRepetitionService {
   async recordProgress(
     userId: string,
     vocabularyId: string,
-    quality: number
+    quality: number,
+    isGuest = false
   ): Promise<ProgressResponseDto> {
     // Validate vocabulary exists
     const vocabulary = await this.prisma.vocabulary.findUnique({
@@ -35,6 +36,27 @@ export class SpacedRepetitionService {
 
     if (!vocabulary) {
       throw new NotFoundException('Vocabulary not found');
+    }
+
+    // Guest progress never touches the DB — acknowledge the review with a
+    // transient response so the client flow stays identical.
+    if (isGuest) {
+      const now = new Date().toISOString();
+      return {
+        id: `guest:${vocabularyId}`,
+        userId: 'guest',
+        vocabularyId,
+        masteryLevel: 0,
+        reviewCount: 1,
+        correctCount: quality >= 3 ? 1 : 0,
+        lastReviewedAt: now,
+        nextReviewAt: null,
+        isMastered: false,
+        easeFactor: 2.5,
+        interval: 0,
+        createdAt: now,
+        updatedAt: now,
+      };
     }
 
     // Get or create progress record
@@ -117,8 +139,13 @@ export class SpacedRepetitionService {
    */
   async getDueVocabularies(
     userId: string,
-    limit: number = 20
+    limit: number = 20,
+    isGuest = false
   ): Promise<DueVocabulariesResponseDto> {
+    if (isGuest) {
+      return { vocabularies: [], total: 0, dueCount: 0, newCount: 0 };
+    }
+
     const now = new Date();
 
     // Get vocabularies due for review (nextReviewAt <= now)
@@ -182,7 +209,15 @@ export class SpacedRepetitionService {
    * @param userId - User ID
    * @returns Progress statistics
    */
-  async getProgressStats(userId: string): Promise<ProgressStatsResponseDto> {
+  async getProgressStats(userId: string, isGuest = false): Promise<ProgressStatsResponseDto> {
+    // Guest: everything counts as "new" — no server-side progress rows.
+    if (isGuest) {
+      const total = await this.prisma.vocabulary.count({
+        where: { hskLevel: { in: [1, 2] } },
+      });
+      return { total, new: total, learning: 0, mastered: 0, dueToday: 0, streak: 0 };
+    }
+
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
@@ -250,8 +285,13 @@ export class SpacedRepetitionService {
    */
   async getVocabularyProgress(
     userId: string,
-    vocabularyId: string
+    vocabularyId: string,
+    isGuest = false
   ): Promise<ProgressResponseDto | null> {
+    if (isGuest) {
+      return null;
+    }
+
     const progress = await this.prisma.userVocabularyProgress.findUnique({
       where: {
         userId_vocabularyId: {

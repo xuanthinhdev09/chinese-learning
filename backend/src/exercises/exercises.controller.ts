@@ -16,6 +16,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ThrottlerGuard, SkipThrottle, Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { ExercisesService } from './exercises.service';
 
 /**
@@ -26,7 +27,7 @@ import { ExercisesService } from './exercises.service';
  * copyrighted (BLCUP) and must never be served publicly.
  */
 @SkipThrottle()
-@UseGuards(ThrottlerGuard, JwtAuthGuard)
+@UseGuards(ThrottlerGuard, OptionalJwtAuthGuard)
 @Controller('exercises')
 export class ExercisesController {
   constructor(private readonly exercisesService: ExercisesService) {}
@@ -50,6 +51,9 @@ export class ExercisesController {
     return new StreamableFile(image.data);
   }
 
+  // Upload stays user-only: guests can read media but never overwrite it
+  // (method-level JwtAuthGuard runs after the class-level optional guard).
+  @UseGuards(JwtAuthGuard)
   @UseInterceptors(
     FileInterceptor('file', {
       limits: { fileSize: 5 * 1024 * 1024 },

@@ -83,28 +83,7 @@ export class DailySessionService {
       }),
     ]);
 
-    let nextLessonDto: NextLessonDto | null = null;
-    if (nextLesson) {
-      const [keywords, vocabulary] = await Promise.all([
-        this.prisma.vocabulary.findMany({
-          where: { lessonId: nextLesson.id, isKeyword: true },
-          take: KEYWORDS_PER_LESSON,
-          orderBy: { id: 'asc' },
-        }),
-        this.prisma.vocabulary.findMany({
-          where: { lessonId: nextLesson.id },
-          orderBy: { id: 'asc' },
-        }),
-      ]);
-      nextLessonDto = {
-        lessonId: nextLesson.id,
-        lessonTitle: nextLesson.title,
-        order: nextLesson.order,
-        lines: nextLesson.conversations.map(toLineDto),
-        keywords,
-        vocabulary,
-      };
-    }
+    const nextLessonDto = nextLesson ? await this.toNextLessonDto(nextLesson) : null;
 
     return {
       dueDialogues: dueDialogues.map((progress) => ({
@@ -299,6 +278,175 @@ export class DailySessionService {
       dialogueCompletedAt: progress?.dialogueCompletedAt?.toISOString() ?? null,
       exercisesCompletedAt: progress?.exercisesCompletedAt?.toISOString() ?? null,
       isCompleted: progress?.isCompleted ?? false,
+    };
+  }
+
+
+  /**
+   * Guest entry point: no stored progress — always the first lesson of the
+   * guest course (HSK 1) with every spaced-repetition queue empty.
+   */
+  async getGuestDailySession(courseId?: string): Promise<DailySessionResponseDto> {
+    const activeCourseId = courseId ?? (await this.resolveGuestCourseId());
+    const firstLesson = activeCourseId
+      ? await this.prisma.lesson.findFirst({
+          where: { courseId: activeCourseId },
+          orderBy: { order: 'asc' },
+          include: { conversations: { orderBy: [{ dialogueOrder: 'asc' }, { order: 'asc' }] } },
+        })
+      : null;
+
+    return {
+      dueDialogues: [],
+      nextLesson: firstLesson ? await this.toNextLessonDto(firstLesson) : null,
+      dueVocabulary: [],
+      dueVocabularyTotal: 0,
+      streak: 0,
+      completedToday: false,
+    };
+  }
+
+  /**
+   * Guest current-lesson lookup: the first lesson of the guest course. Any
+   * advancement past it is client-side — guest progress never reaches the DB.
+   */
+  async getGuestCurrentLesson(courseId?: string): Promise<CurrentLessonDto> {
+    const empty: CurrentLessonDto = {
+      lessonId: null,
+      lessonTitle: null,
+      order: null,
+      courseId: null,
+    };
+
+    const activeCourseId = courseId ?? (await this.resolveGuestCourseId());
+    if (!activeCourseId) {
+      return empty;
+    }
+
+    const lesson = await this.prisma.lesson.findFirst({
+      where: { courseId: activeCourseId },
+      orderBy: { order: 'asc' },
+      select: { id: true, title: true, order: true, courseId: true },
+    });
+    if (!lesson) {
+      return empty;
+    }
+
+    return {
+      lessonId: lesson.id,
+      lessonTitle: lesson.title,
+      order: lesson.order,
+      courseId: lesson.courseId,
+    };
+  }
+
+  /**
+   * Guest dialogue review: validates the lesson and returns the shape the
+   * client expects, but writes nothing — guest progress is browser-scoped.
+   */
+  async recordGuestDialogueReview(
+    dto: RecordDialogueReviewDto
+  ): Promise<DialogueReviewResultDto> {
+    const lesson = await this.prisma.lesson.findUnique({ where: { id: dto.lessonId } });
+    if (!lesson) {
+      throw new NotFoundException('Lesson not found');
+    }
+
+    const stage = dto.passed ? 1 : 0;
+    return {
+      lessonId: lesson.id,
+      stage,
+      graduated: false,
+      nextReviewAt: null,
+    };
+  }
+
+  /** Guest session completion: acknowledge without persisting anything. */
+  async completeGuestSession(dto: CompleteSessionDto): Promise<CompleteSessionResultDto> {
+    const lesson = await this.prisma.lesson.findUnique({ where: { id: dto.lessonId } });
+    if (!lesson) {
+      throw new NotFoundException('Lesson not found');
+    }
+
+    return {
+      lessonId: lesson.id,
+      isCompleted: true,
+      completedAt: new Date().toISOString(),
+      streak: 0,
+    };
+  }
+
+  /**
+   * Guest activity completion: echoes the completed flag so the client can
+   * merge it into its own localStorage copy (the source of truth for guests).
+   */
+  async completeGuestActivity(dto: CompleteActivityDto): Promise<LessonProgressDto> {
+    const lesson = await this.prisma.lesson.findUnique({ where: { id: dto.lessonId } });
+    if (!lesson) {
+      throw new NotFoundException('Lesson not found');
+    }
+
+    const now = new Date().toISOString();
+    return {
+      lessonId: lesson.id,
+      vocabCompletedAt: dto.activity === 'vocab' ? now : null,
+      dialogueCompletedAt: dto.activity === 'dialogue' ? now : null,
+      exercisesCompletedAt: dto.activity === 'exercises' ? now : null,
+      isCompleted: false,
+    };
+  }
+
+  /** Guests have no server-side progress — always the empty flag set. */
+  async getGuestLessonStatus(lessonId: string): Promise<LessonProgressDto> {
+    return {
+      lessonId,
+      vocabCompletedAt: null,
+      dialogueCompletedAt: null,
+      exercisesCompletedAt: null,
+      isCompleted: false,
+    };
+  }
+
+  /**
+   * Guest course resolution (pinned to the entry level): the HSK 1 course,
+   * else the lowest-level course available.
+   */
+  private async resolveGuestCourseId(): Promise<string | null> {
+    const hsk1 = await this.prisma.course.findFirst({
+      where: { type: 'HSK', level: 1 },
+      select: { id: true },
+    });
+    if (hsk1) {
+      return hsk1.id;
+    }
+
+    const fallback = await this.prisma.course.findFirst({
+      orderBy: { level: 'asc' },
+      select: { id: true },
+    });
+    return fallback?.id ?? null;
+  }
+
+  /** Shared nextLesson payload: shadowing lines + keywords + full vocabulary */
+  private async toNextLessonDto(lesson: Lesson & { conversations: Conversation[] }): Promise<NextLessonDto> {
+    const [keywords, vocabulary] = await Promise.all([
+      this.prisma.vocabulary.findMany({
+        where: { lessonId: lesson.id, isKeyword: true },
+        take: KEYWORDS_PER_LESSON,
+        orderBy: { id: 'asc' },
+      }),
+      this.prisma.vocabulary.findMany({
+        where: { lessonId: lesson.id },
+        orderBy: { id: 'asc' },
+      }),
+    ]);
+    return {
+      lessonId: lesson.id,
+      lessonTitle: lesson.title,
+      order: lesson.order,
+      lines: lesson.conversations.map(toLineDto),
+      keywords,
+      vocabulary,
     };
   }
 

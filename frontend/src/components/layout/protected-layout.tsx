@@ -1,5 +1,7 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useGuestStore } from '../../stores/guest-store';
 import { Header } from './header/header';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import { Breadcrumbs } from './breadcrumbs/breadcrumbs';
@@ -8,6 +10,8 @@ import { cn } from '../../utils/cn';
 
 export function ProtectedLayout() {
   const location = useLocation();
+  const { t } = useTranslation();
+  const isGuest = useGuestStore((s) => s.isGuest);
 
   // Scroll to top on route change
   useEffect(() => {
@@ -27,6 +31,17 @@ export function ProtectedLayout() {
           isImmersiveRoute ? 'container-custom-wide' : 'container-custom'
         )}
       >
+        {isGuest && (
+          <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary-subtle px-4 py-2.5 text-xs sm:text-sm">
+            <span className="text-foreground">{t('guest.banner')}</span>
+            <Link
+              to="/register"
+              className="shrink-0 font-bold text-primary-dark hover:underline"
+            >
+              {t('guest.bannerCta')}
+            </Link>
+          </div>
+        )}
         <Breadcrumbs />
         <Outlet />
       </main>

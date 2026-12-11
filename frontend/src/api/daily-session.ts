@@ -1,4 +1,14 @@
 import { apiClient } from '../lib/api-client';
+import { isGuestModeActive } from '../stores/guest-store';
+import {
+  getGuestLessonRecord,
+  hasGuestActivityToday,
+  isGuestLessonCompleted,
+  saveGuestActivity,
+  saveGuestLessonCompleted,
+} from '../lib/guest-progress';
+import { lessonsApi } from './lessons-api';
+import { vocabularyApi } from './vocabulary-api';
 
 export interface DialogueLine {
   id: string;
@@ -90,14 +100,56 @@ export interface CurrentLesson {
 export async function getCurrentLesson(): Promise<CurrentLesson> {
   const response = await apiClient.get('/daily-session/current-lesson');
   if (!response.ok) throw new Error('Failed to load current lesson');
-  return response.json();
+  const current: CurrentLesson = await response.json();
+  // Server always reports the course's first lesson for guests — advance past
+  // lessons the guest already completed locally in this browser.
+  if (!isGuestModeActive() || !current.courseId) return current;
+  const lessons = await lessonsApi.getLessons({ hskLevelId: current.courseId, limit: 100 });
+  const firstOpen = lessons.data.find((l) => !isGuestLessonCompleted(l.id));
+  if (!firstOpen) {
+    return { lessonId: null, lessonTitle: null, order: null, courseId: current.courseId };
+  }
+  return {
+    lessonId: firstOpen.id,
+    lessonTitle: firstOpen.title,
+    order: firstOpen.order,
+    courseId: current.courseId,
+  };
 }
 
 export async function getDailySession(courseId?: string): Promise<DailySessionPlan> {
   const query = courseId ? `?courseId=${encodeURIComponent(courseId)}` : '';
   const response = await apiClient.get(`/daily-session${query}`);
   if (!response.ok) throw new Error('Failed to load study plan');
-  return response.json();
+  const plan: DailySessionPlan = await response.json();
+  if (!isGuestModeActive()) return plan;
+
+  plan.completedToday = hasGuestActivityToday();
+  if (!plan.nextLesson || !isGuestLessonCompleted(plan.nextLesson.lessonId)) {
+    return plan;
+  }
+
+  // The guest finished the server's first lesson locally — rebuild the plan
+  // around the first not-locally-completed lesson of the same course.
+  const current = await getCurrentLesson();
+  if (!current.lessonId || current.lessonId === plan.nextLesson.lessonId) {
+    return { ...plan, nextLesson: null };
+  }
+  const [lesson, vocabulary] = await Promise.all([
+    lessonsApi.getLesson(current.lessonId),
+    vocabularyApi.getByLesson(current.lessonId),
+  ]);
+  return {
+    ...plan,
+    nextLesson: {
+      lessonId: lesson.id,
+      lessonTitle: lesson.title,
+      order: lesson.order,
+      lines: lesson.conversations,
+      keywords: vocabulary.filter((v) => v.isKeyword).slice(0, 8),
+      vocabulary,
+    },
+  };
 }
 
 export async function reviewDialogue(
@@ -112,7 +164,10 @@ export async function reviewDialogue(
 export async function completeSession(lessonId: string): Promise<CompleteSessionResult> {
   const response = await apiClient.post('/daily-session/complete', { lessonId });
   if (!response.ok) throw new Error('Failed to record session completion');
-  return response.json();
+  const result: CompleteSessionResult = await response.json();
+  // Guest progress is browser-scoped — persist the completion locally.
+  if (isGuestModeActive()) saveGuestLessonCompleted(lessonId);
+  return result;
 }
 
 /** Per-activity completion flags for a lesson (drives the 3-stage wizard) */
@@ -132,10 +187,27 @@ export async function completeActivity(
 ): Promise<LessonProgress> {
   const response = await apiClient.post('/daily-session/activity-complete', { lessonId, activity });
   if (!response.ok) throw new Error('Failed to record activity completion');
-  return response.json();
+  const progress: LessonProgress = await response.json();
+  // The server echoes only this one flag for guests — merge sticky into the
+  // localStorage record so the wizard resumes correctly after refresh.
+  if (isGuestModeActive()) {
+    return { lessonId, ...saveGuestActivity(lessonId, activity) };
+  }
+  return progress;
 }
 
 export async function getLessonStatus(lessonId: string): Promise<LessonProgress> {
+  // Guest lesson flags live in localStorage — skip the (always-empty) server row.
+  if (isGuestModeActive()) {
+    const record = getGuestLessonRecord(lessonId);
+    return {
+      lessonId,
+      vocabCompletedAt: record?.vocabCompletedAt ?? null,
+      dialogueCompletedAt: record?.dialogueCompletedAt ?? null,
+      exercisesCompletedAt: record?.exercisesCompletedAt ?? null,
+      isCompleted: record?.isCompleted ?? false,
+    };
+  }
   const response = await apiClient.get(
     `/daily-session/lesson-status?lessonId=${encodeURIComponent(lessonId)}`
   );

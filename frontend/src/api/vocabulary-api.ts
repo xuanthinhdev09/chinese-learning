@@ -19,6 +19,7 @@ export interface Vocabulary {
   hskLevel: number | null;      // HSK level 1-9
   variants: string | null;      // Word variants
   cedict: string | null;        // CC-CEDICT reference
+  isKeyword?: boolean;          // Lesson keyword flag (drives daily-session keywords)
   createdAt: string;
   updatedAt: string;
 }

@@ -2,11 +2,14 @@ import { Controller, Get, Post, Param, Body, HttpCode, HttpStatus, UseGuards } f
 import { VocabularyService, ImportVocabularyItem } from './vocabulary.service';
 import { Public } from '../auth/decorators/public.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
+import { CurrentUser, CurrentUserData } from '../auth/decorators/current-user.decorator';
 
-// Nội dung từ vựng yêu cầu đăng nhập + bị chặn theo tiến độ học tuần tự;
-// statistics chỉ là số liệu tổng hợp nên giữ public
-@UseGuards(JwtAuthGuard)
+// Nội dung từ vựng yêu cầu đăng nhập HOẶC guest id + bị chặn theo tiến độ học
+// tuần tự (guest bỏ qua lock); statistics chỉ là số liệu tổng hợp nên giữ public.
+// Các route ghi (import/clear) vẫn JWT-only — method-level JwtAuthGuard chạy
+// sau class-level guard nên guest bị chặn tại đây.
+@UseGuards(OptionalJwtAuthGuard)
 @Controller('vocabulary')
 export class VocabularyController {
   constructor(private readonly vocabularyService: VocabularyService) {}
@@ -15,19 +18,19 @@ export class VocabularyController {
   @HttpCode(HttpStatus.OK)
   async findByLesson(
     @Param('lessonId') lessonId: string,
-    @CurrentUser() user: { userId: string; email: string }
+    @CurrentUser() user: CurrentUserData
   ) {
-    return this.vocabularyService.findByLesson(lessonId, user.userId, user.email);
+    return this.vocabularyService.findByLesson(lessonId, user.userId, user.email, !!user.isGuest);
   }
 
   @Get('hsk-level/:level')
   @HttpCode(HttpStatus.OK)
   async findByHSKLevel(
     @Param('level') level: string,
-    @CurrentUser() user: { userId: string; email: string }
+    @CurrentUser() user: CurrentUserData
   ) {
     // Phạm vi "tất cả từ" bị cap theo tiến độ của user ngay trên server
-    return this.vocabularyService.findByHSKLevel(parseInt(level), user.userId, user.email);
+    return this.vocabularyService.findByHSKLevel(parseInt(level), user.userId, user.email, !!user.isGuest);
   }
 
   @Public()
@@ -37,6 +40,7 @@ export class VocabularyController {
     return this.vocabularyService.getStatistics();
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post('import')
   @HttpCode(HttpStatus.OK)
   async importVocabularies(
@@ -52,6 +56,7 @@ export class VocabularyController {
     };
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post('lesson/:lessonId/clear')
   @HttpCode(HttpStatus.OK)
   async clearLesson(@Param('lessonId') lessonId: string) {

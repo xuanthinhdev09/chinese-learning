@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuthStore } from '../../stores/auth-store';
-import { useNavigate } from 'react-router-dom';
+import { useGuestStore } from '../../stores/guest-store';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ProfileStatsGrid } from './profile-stats-grid';
 import { ProfileEditForm } from './profile-edit-form';
@@ -12,6 +13,7 @@ import { ChangePasswordForm } from './change-password-form';
  */
 export default function ProfilePage() {
   const { user, logout } = useAuthStore();
+  const isGuest = useGuestStore((s) => s.isGuest);
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
@@ -20,6 +22,30 @@ export default function ProfilePage() {
     await logout();
     navigate('/login');
   };
+
+  if (isGuest) {
+    return (
+      <div className="max-w-md mx-auto animate-fade-in">
+        <div className="card p-8 text-center">
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-primary-light text-4xl">
+            👤
+          </div>
+          <h1 className="text-2xl font-extrabold text-foreground mb-2">
+            {t('guest.profileTitle')}
+          </h1>
+          <p className="text-muted mb-7">{t('guest.profileDesc')}</p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <Link to="/register" className="btn-primary btn-md">
+              {t('guest.bannerCta')}
+            </Link>
+            <Link to="/login" className="btn-ghost btn-md border border-border">
+              {t('nav.login')}
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 animate-fade-in">

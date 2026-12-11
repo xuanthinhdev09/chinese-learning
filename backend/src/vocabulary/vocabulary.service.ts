@@ -46,7 +46,7 @@ export class VocabularyService {
     return firstOpen ? firstOpen.order : null;
   }
 
-  async findByLesson(lessonId: string, userId: string, email: string) {
+  async findByLesson(lessonId: string, userId: string, email: string, isGuest = false) {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id: lessonId },
       select: { id: true, order: true, courseId: true },
@@ -55,7 +55,8 @@ export class VocabularyService {
 
     // Chặn tuần tự phía server — UI khóa chip chỉ là hiển thị, nội dung phải chặn tại đây.
     // Admin (theo ADMIN_EMAILS) được truy cập mọi bài, bỏ qua lock.
-    const cap = await this.firstUncompletedOrder(userId, lesson.courseId);
+    // Guest không có tiến độ phía server → không có gì để chặn.
+    const cap = isGuest ? null : await this.firstUncompletedOrder(userId, lesson.courseId);
     if (!isAdminEmail(email) && cap !== null && lesson.order > cap) {
       throw new ForbiddenException('Lesson is locked — complete previous lessons first');
     }
@@ -72,12 +73,12 @@ export class VocabularyService {
    * Phạm vi "tất cả từ" luôn bị chặn theo tiến độ của user (order <= bài đang học) —
    * cap tính server-side, không tin tham số gửi lên từ client. Admin thấy tất cả.
    */
-  async findByHSKLevel(hskLevel: number, userId: string, email: string) {
+  async findByHSKLevel(hskLevel: number, userId: string, email: string, isGuest = false) {
     const course = await this.prisma.course.findFirst({
       where: { level: hskLevel },
       select: { id: true },
     });
-    const cap = course ? await this.firstUncompletedOrder(userId, course.id) : null;
+    const cap = course && !isGuest ? await this.firstUncompletedOrder(userId, course.id) : null;
 
     const vocabularies = await this.prisma.vocabulary.findMany({
       where: {

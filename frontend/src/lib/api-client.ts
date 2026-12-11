@@ -1,3 +1,5 @@
+import { getGuestId, isGuestModeActive } from '../stores/guest-store';
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 /**
@@ -41,9 +43,15 @@ async function rawFetch(url: string, options: RequestInit): Promise<Response> {
     ...options.headers,
   };
 
-  // Add Authorization header if token exists
+  // Add Authorization header if token exists; unauthenticated guests identify
+  // via X-Guest-Id so learning endpoints can serve the guest principal.
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
+  } else if (isGuestModeActive()) {
+    const guestId = getGuestId();
+    if (guestId) {
+      headers['X-Guest-Id'] = guestId;
+    }
   }
 
   // Add Content-Type for POST/PUT/PATCH if not already set. FormData is

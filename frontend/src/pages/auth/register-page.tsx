@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../stores/auth-store';
+import { useGuestStore } from '../../stores/guest-store';
 import { translateApiError } from '../../utils/translate-api-error';
 import { Button, Input } from '../../components/ui';
 import { LanguageToggle } from '../../components/layout/language-toggle/language-toggle';
@@ -14,6 +15,7 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { register } = useAuthStore();
+  const { enterGuestMode } = useGuestStore();
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -166,6 +168,21 @@ export default function RegisterPage() {
               <span className="bg-surface px-2.5 text-muted">{t('auth.or')}</span>
             </div>
           </div>
+
+          {/* Guest mode */}
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            fullWidth
+            className="mb-4"
+            onClick={() => {
+              enterGuestMode();
+              navigate('/learn');
+            }}
+          >
+            {t('auth.continueAsGuest')}
+          </Button>
 
           {/* Login link */}
           <div className="text-center">

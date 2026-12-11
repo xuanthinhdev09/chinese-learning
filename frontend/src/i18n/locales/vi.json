@@ -50,6 +50,7 @@
   },
   "auth": {
     "email": "Email",
+    "continueAsGuest": "Tiếp tục với tư cách Khách",
     "password": "Mật khẩu",
     "or": "hoặc",
     "terms": "Điều khoản dịch vụ",
@@ -89,6 +90,14 @@
       "failed": "Đăng ký thất bại",
       "footer": "Bắt đầu hành trình học tiếng Trung của bạn ngay hôm nay"
     }
+  },
+  "guest": {
+    "badge": "Khách",
+    "banner": "Bạn đang ở chế độ Khách — tiến độ chỉ được lưu trên trình duyệt này.",
+    "bannerCta": "Đăng ký để lưu tiến độ",
+    "displayName": "bạn",
+    "profileTitle": "Chế độ Khách",
+    "profileDesc": "Bạn đang học không cần tài khoản. Đăng ký để lưu tiến độ vĩnh viễn và mở khóa ôn tập thông minh."
   },
   "dashboard": {
     "loading": "Đang tải dashboard...",

@@ -48,6 +48,7 @@ export default function DashboardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, checkAuth, isLoading } = useAuthStore();
+  const displayName = user?.username ?? t('guest.displayName');
   const { data: plan } = useDailySession();
   const { data: currentLesson } = useCurrentLesson();
 
@@ -90,7 +91,7 @@ export default function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground font-display">
-            {t('dashboard.greeting', { name: user?.username })}
+            {t('dashboard.greeting', { name: displayName })}
           </h1>
           <p className="mt-1 text-sm sm:text-base text-muted">
             {completedToday ? t('dashboard.subtitleDone') : t('dashboard.subtitle')}

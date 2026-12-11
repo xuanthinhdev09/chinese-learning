@@ -50,6 +50,7 @@
   },
   "auth": {
     "email": "Email",
+    "continueAsGuest": "Continue as Guest",
     "password": "Password",
     "or": "or",
     "terms": "Terms of Service",
@@ -89,6 +90,14 @@
       "failed": "Sign-up failed",
       "footer": "Start your Chinese learning journey today"
     }
+  },
+  "guest": {
+    "badge": "Guest",
+    "banner": "You're learning as a Guest — progress is stored only in this browser.",
+    "bannerCta": "Sign up to save progress",
+    "displayName": "there",
+    "profileTitle": "Guest mode",
+    "profileDesc": "You're learning without an account. Sign up to keep your progress forever and unlock smart review."
   },
   "dashboard": {
     "loading": "Loading dashboard...",

@@ -18,7 +18,7 @@ import {
 } from '@nestjs/common';
 import { ThrottlerGuard, Throttle, SkipThrottle } from '@nestjs/throttler';
 import { Response } from 'express';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { TtsService } from './tts.service';
 import { SynthesizeTextDto } from './dto/synthesize-text.dto';
 import { SynthesizeDialogueDto } from './dto/synthesize-dialogue.dto';
@@ -37,7 +37,7 @@ export class TtsController {
 
   constructor(private readonly ttsService: TtsService) {}
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(OptionalJwtAuthGuard)
   @SkipThrottle({ default: false })
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
@@ -50,7 +50,7 @@ export class TtsController {
     }
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(OptionalJwtAuthGuard)
   @SkipThrottle({ default: false })
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
