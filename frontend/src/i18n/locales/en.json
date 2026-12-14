@@ -574,5 +574,15 @@
     "noAnswer": "oral practice, not graded",
     "checkedProgress": "Checked {{done}}/{{total}} exercise sets",
     "allSections": "All"
+  },
+  "calligraphyScroll": {
+    "title": "Calligraphy Scroll · Daily Character",
+    "pronounce": "Listen to pronunciation",
+    "listen": "Listen",
+    "changeChar": "Change to another character",
+    "changeBtn": "↻ Change",
+    "nextCharTooltip": "Tap to see next character",
+    "catPetTooltip": "Pet the study room cat 🐱",
+    "homeHubTooltip": "Back to Home Hub"
   }
 }

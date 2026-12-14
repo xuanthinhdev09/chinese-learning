@@ -559,5 +559,15 @@
     "noAnswer": "luyện tập, không chấm điểm",
     "checkedProgress": "Đã kiểm tra {{done}}/{{total}} phần bài tập",
     "allSections": "Tất cả"
+  },
+  "calligraphyScroll": {
+    "title": "Cuộn thư pháp · 每日一字",
+    "pronounce": "Nghe phát âm",
+    "listen": "Nghe",
+    "changeChar": "Đổi chữ Hán khác",
+    "changeBtn": "↻ Đổi chữ",
+    "nextCharTooltip": "Bấm để xem chữ Hán tiếp theo",
+    "catPetTooltip": "Chạm vào chú mèo thư phòng 🐱",
+    "homeHubTooltip": "Về ngôi nhà (Home Hub)"
   }
 }

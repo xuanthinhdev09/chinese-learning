@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useThemeStore } from '../../stores/theme-store';
 import { useTtsAudio } from '../../hooks/use-tts-audio';
 import { cn } from '../../utils/cn';
@@ -12,6 +13,7 @@ const HOME_HUB_URL = (import.meta.env.VITE_HOME_HUB_URL as string | undefined)?.
  *   Clickable when HOME_HUB_URL is configured — acts as a "gate" back to Home Hub
  */
 export function StudyRoomBackdrop() {
+  const { t } = useTranslation();
   const theme = useThemeStore((s) => s.theme);
   const isNight = theme === 'night';
 
@@ -67,7 +69,7 @@ export function StudyRoomBackdrop() {
       {HOME_HUB_URL && (
         <a
           href={HOME_HUB_URL}
-          title="Về ngôi nhà (Home Hub) — Nhấn vào cánh cửa trăng"
+          title={t('calligraphyScroll.homeHubTooltip')}
           target="_blank"
           rel="noopener noreferrer"
           className="pointer-events-auto hidden lg:block absolute top-24 right-8 xl:right-20 w-44 xl:w-52 opacity-40 dark:opacity-55 transition-opacity duration-500 hover:opacity-70 dark:hover:opacity-80 cursor-pointer"
@@ -80,7 +82,7 @@ export function StudyRoomBackdrop() {
           }}
           tabIndex={0}
           role="link"
-          aria-label="Về ngôi nhà (Home Hub)"
+          aria-label={t('calligraphyScroll.homeHubTooltip')}
         >
           <svg viewBox="0 0 220 220" className="w-full h-full">
             <defs>
@@ -145,9 +147,9 @@ export function StudyRoomBackdrop() {
             />
           </svg>
           {/* Tooltip label */}
-          <span className="sr-only">Cánh cửa trăng — Về ngôi nhà</span>
+          <span className="sr-only">{t('calligraphyScroll.homeHubTooltip')}</span>
           <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-background-alt/95 px-2 py-0.5 text-[10px] font-medium text-muted opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none">
-            🌙 Về ngôi nhà
+            🌙 {t('calligraphyScroll.homeHubTooltip')}
           </div>
         </a>
       )}
@@ -227,6 +229,7 @@ const CAT_QUOTES = [
  * - Small Moon Gate (小月洞门) decorative gate on the right wall — clickable when HOME_HUB_URL is set
  */
 export function StudyRoomFloor() {
+  const { t } = useTranslation();
   const [catMsg, setCatMsg] = useState<string | null>(null);
   const [msgIdx, setMsgIdx] = useState(0);
 
@@ -345,7 +348,7 @@ export function StudyRoomFloor() {
             <button
               type="button"
               onClick={handlePetCat}
-              title="Chạm vào chú mèo thư phòng 🐱"
+              title={t('calligraphyScroll.catPetTooltip')}
               className="group focus:outline-none cursor-pointer transition-transform hover:scale-105 active:scale-95"
             >
               <svg viewBox="0 0 96 52" className="w-24 h-13">
@@ -394,7 +397,7 @@ export function StudyRoomFloor() {
           {HOME_HUB_URL && (
             <a
               href={HOME_HUB_URL}
-              title="Về ngôi nhà (Home Hub) — Nhấn vào cánh cửa nhỏ"
+              title={t('calligraphyScroll.homeHubTooltip')}
               target="_blank"
               rel="noopener noreferrer"
               className="pointer-events-auto relative group"
@@ -407,7 +410,7 @@ export function StudyRoomFloor() {
               }}
               tabIndex={0}
               role="link"
-              aria-label="Cánh cửa nhỏ về ngôi nhà"
+              aria-label={t('calligraphyScroll.homeHubTooltip')}
             >
               <svg
                 viewBox="0 0 80 100"
@@ -467,7 +470,7 @@ export function StudyRoomFloor() {
               </svg>
               {/* Tooltip */}
               <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-background-alt/95 px-2 py-0.5 text-[10px] font-medium text-muted opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none">
-                🏮 Về ngôi nhà
+                🏮 {t('calligraphyScroll.homeHubTooltip')}
               </div>
             </a>
           )}
@@ -482,21 +485,21 @@ export function StudyRoomFloor() {
   );
 }
 
-const DAILY_HANZI: ReadonlyArray<[string, string, string]> = [
-  ['学', 'xué', 'học tập'],
-  ['书', 'shū', 'sách, thư pháp'],
-  ['茶', 'chá', 'trà'],
-  ['家', 'jiā', 'nhà'],
-  ['静', 'jìng', 'tĩnh lặng'],
-  ['道', 'dào', 'con đường'],
-  ['心', 'xīn', 'trái tim'],
-  ['梦', 'mèng', 'giấc mơ'],
-  ['月', 'yuè', 'mặt trăng'],
-  ['光', 'guāng', 'ánh sáng'],
-  ['和', 'hé', 'hòa hợp'],
-  ['友', 'yǒu', 'bạn bè'],
-  ['福', 'fú', 'phúc lành'],
-  ['春', 'chūn', 'mùa xuân'],
+const DAILY_HANZI: ReadonlyArray<[string, string, string, string]> = [
+  ['学', 'xué', 'học tập', 'to learn, study'],
+  ['书', 'shū', 'sách, thư pháp', 'book, calligraphy'],
+  ['茶', 'chá', 'trà', 'tea'],
+  ['家', 'jiā', 'nhà', 'home, family'],
+  ['静', 'jìng', 'tĩnh lặng', 'quiet, still'],
+  ['道', 'dào', 'con đường', 'the way, path'],
+  ['心', 'xīn', 'trái tim', 'heart, mind'],
+  ['梦', 'mèng', 'giấc mơ', 'dream'],
+  ['月', 'yuè', 'mặt trăng', 'moon'],
+  ['光', 'guāng', 'ánh sáng', 'light'],
+  ['和', 'hé', 'hòa hợp', 'harmony, peace'],
+  ['友', 'yǒu', 'bạn bè', 'friend'],
+  ['福', 'fú', 'phúc lành', 'blessing, fortune'],
+  ['春', 'chūn', 'mùa xuân', 'spring'],
 ];
 
 /**
@@ -504,11 +507,13 @@ const DAILY_HANZI: ReadonlyArray<[string, string, string]> = [
  * mirroring the scroll hanging on the wall of Thư Phòng in home-hub.
  */
 export function CalligraphyScrollWidget({ className }: { className?: string }) {
+  const { t, i18n } = useTranslation();
   const [index, setIndex] = useState(() => new Date().getDate() % DAILY_HANZI.length);
   const [drawKey, setDrawKey] = useState(0);
   const { play, isBusy } = useTtsAudio();
 
-  const [hanzi, pinyin, meaning] = DAILY_HANZI[index];
+  const [hanzi, pinyin, meaningVi, meaningEn] = DAILY_HANZI[index];
+  const meaning = i18n.language === 'en' ? meaningEn : meaningVi;
 
   const handleNext = () => {
     setIndex((i) => (i + 1) % DAILY_HANZI.length);
@@ -519,26 +524,26 @@ export function CalligraphyScrollWidget({ className }: { className?: string }) {
     <section className={cn('card p-5 flex flex-col items-center text-center', className)}>
       <div className="w-full flex items-center justify-between mb-3">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-          Cuộn thư pháp · 每日一字
+          {t('calligraphyScroll.title')}
         </span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => play(hanzi)}
             disabled={isBusy}
-            title="Nghe phát âm"
+            title={t('calligraphyScroll.pronounce')}
             className="inline-flex items-center gap-1 rounded-lg bg-primary-light px-2.5 py-1 text-xs font-semibold text-primary-dark hover:bg-primary hover:text-[#FBF7EE] transition-colors disabled:opacity-50"
           >
             <span aria-hidden="true">{isBusy ? '🔊' : '🔈'}</span>
-            <span>Nghe</span>
+            <span>{t('calligraphyScroll.listen')}</span>
           </button>
           <button
             type="button"
             onClick={handleNext}
-            title="Đổi chữ Hán khác"
+            title={t('calligraphyScroll.changeChar')}
             className="inline-flex items-center rounded-lg border border-border bg-background-alt/70 px-2.5 py-1 text-xs font-semibold text-muted hover:text-foreground hover:border-primary/40 transition-colors"
           >
-            ↻ Đổi chữ
+            {t('calligraphyScroll.changeBtn')}
           </button>
         </div>
       </div>
@@ -547,7 +552,7 @@ export function CalligraphyScrollWidget({ className }: { className?: string }) {
       <button
         type="button"
         onClick={handleNext}
-        title="Bấm để xem chữ Hán tiếp theo"
+        title={t('calligraphyScroll.nextCharTooltip')}
         className="group relative w-full max-w-[230px] focus:outline-none cursor-pointer"
       >
         <svg viewBox="0 0 220 205" className="w-full h-auto drop-shadow-sm">
