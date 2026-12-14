@@ -4,6 +4,57 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Thư Phòng 书房 — Học tiếng Trung mỗi ngày</title>
+    <meta name="description" content="Thư Phòng 书房 — nền tảng học tiếng Trung HSK 1-6 mỗi ngày: từ vựng, bài học, bài tập và ôn luyện theo lộ trình. Learn Chinese daily with structured HSK lessons and vocabulary review." />
+    <link rel="canonical" href="https://xuanthinhdev09.com/hsk/" />
+    <link rel="alternate" hreflang="vi" href="https://xuanthinhdev09.com/hsk/" />
+    <link rel="alternate" hreflang="en" href="https://xuanthinhdev09.com/hsk/" />
+    <link rel="alternate" hreflang="x-default" href="https://xuanthinhdev09.com/hsk/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Thư Phòng 书房" />
+    <meta property="og:title" content="Thư Phòng 书房 — Học tiếng Trung mỗi ngày" />
+    <meta property="og:description" content="Nền tảng học tiếng Trung HSK 1-6 mỗi ngày: từ vựng, bài học, bài tập và ôn luyện theo lộ trình." />
+    <meta property="og:url" content="https://xuanthinhdev09.com/hsk/" />
+    <meta property="og:image" content="https://xuanthinhdev09.com/hsk/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Thư Phòng 书房 — Học tiếng Trung mỗi ngày" />
+    <meta name="twitter:description" content="Nền tảng học tiếng Trung HSK 1-6 mỗi ngày: từ vựng, bài học, bài tập và ôn luyện theo lộ trình." />
+    <meta name="twitter:image" content="https://xuanthinhdev09.com/hsk/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "@id": "https://xuanthinhdev09.com/hsk/#app",
+          "name": "Thư Phòng 书房",
+          "url": "https://xuanthinhdev09.com/hsk/",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Any",
+          "browserRequirements": "Requires JavaScript",
+          "inLanguage": ["vi", "en"],
+          "description": "Nền tảng học tiếng Trung HSK 1-6 mỗi ngày: từ vựng, bài học, bài tập và ôn luyện theo lộ trình.",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        },
+        {
+          "@type": "EducationalOccupationalProgram",
+          "@id": "https://xuanthinhdev09.com/hsk/#program",
+          "name": "Chương trình học tiếng Trung HSK 1-6",
+          "description": "Lộ trình học tiếng Trung theo chuẩn HSK từ cấp độ 1 đến 6: từ vựng, ngữ pháp, bài đọc và bài tập luyện thi.",
+          "provider": {
+            "@type": "Organization",
+            "name": "Thư Phòng 书房",
+            "url": "https://xuanthinhdev09.com/hsk/"
+          },
+          "educationalCredentialAwarded": "HSK 1-6",
+          "inLanguage": ["vi", "en"]
+        }
+      ]
+    }
+    </script>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='16' fill='%23B82925'/><text x='50' y='71' text-anchor='middle' font-size='56' fill='%23FBF7EE' font-family='serif'>书</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +67,19 @@
           var h = new Date().getHours();
           var t = (p === 'night' || p === 'day') ? p : (saved === 'night' || saved === 'day') ? saved : ((h < 6 || h >= 18) ? 'night' : 'day');
           if (t === 'night') document.documentElement.classList.add('dark');
+        } catch (e) {}
+        try {
+          var pick = function (v) { return (v === 'vi' || v === 'en') ? v : null; };
+          var lang = pick(new URLSearchParams(window.location.search).get('lang'));
+          if (!lang) {
+            var raw = localStorage.getItem('ui-language');
+            if (raw) { try { lang = pick(JSON.parse(raw).state.lang); } catch (e) {} }
+          }
+          if (!lang) {
+            var s = localStorage.getItem('shufang-lang');
+            if (s) { try { lang = pick(JSON.parse(s)) || pick(s); } catch (e) { lang = pick(s); } }
+          }
+          document.documentElement.lang = lang || 'vi';
         } catch (e) {}
       })();
     </script>

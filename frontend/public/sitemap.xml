@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://xuanthinhdev09.com/hsk/</loc>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://xuanthinhdev09.com/hsk/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://xuanthinhdev09.com/hsk/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xuanthinhdev09.com/hsk/" />
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://xuanthinhdev09.com/hsk/dashboard</loc>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://xuanthinhdev09.com/hsk/dashboard" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://xuanthinhdev09.com/hsk/dashboard" />
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xuanthinhdev09.com/hsk/hsk</loc>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://xuanthinhdev09.com/hsk/hsk" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://xuanthinhdev09.com/hsk/hsk" />
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://xuanthinhdev09.com/hsk/learn</loc>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://xuanthinhdev09.com/hsk/learn" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://xuanthinhdev09.com/hsk/learn" />
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://xuanthinhdev09.com/hsk/vocabulary/review</loc>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://xuanthinhdev09.com/hsk/vocabulary/review" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://xuanthinhdev09.com/hsk/vocabulary/review" />
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>

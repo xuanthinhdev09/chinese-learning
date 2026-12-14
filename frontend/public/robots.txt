@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xuanthinhdev09.com/hsk/sitemap.xml
