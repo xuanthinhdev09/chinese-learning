@@ -75,11 +75,11 @@ export const Header = React.forwardRef<HTMLElement, HeaderProps>(
               {HOME_HUB_URL && (
                 <a
                   href={HOME_HUB_URL}
-                  title="Về ngôi nhà (Home Hub)"
+                  title={t('nav.home')}
                   className="inline-flex items-center gap-1 rounded-xl border border-border bg-background-alt/70 px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-primary/40 hover:bg-surface hover:text-foreground"
                 >
                   <span aria-hidden="true">🏠</span>
-                  <span className="hidden sm:inline">Về nhà</span>
+                  <span className="hidden sm:inline">{t('nav.home')}</span>
                 </a>
               )}
               <Link
